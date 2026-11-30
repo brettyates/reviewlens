@@ -1,0 +1,62 @@
+# ReviewLens AI
+
+Rigor: production
+
+## What this is
+
+A public portal for Online Reputation Management analysts. Paste an Apple App Store app URL; ReviewLens ingests that app's recent reviews from one storefront, shows an ingestion summary (coverage, rating charts, AI themes), and answers questions about those reviews only, refusing other platforms, competitors' data and general knowledge. Built as a hiring take-home: no login, self-funded, deployed to Laravel Cloud at reviewlens.brettyates.com. Stage: in development, phase by phase.
+
+## What matters most
+
+- Scope guard first: the Q&A never answers outside the ingested reviews. A guard change that lowers the eval pass rate is a regression, even if answers read better.
+- Every AI call is accounted for: each Claude request is logged with tokens and cost.
+- Honest data: the summary always says what was and wasn't ingested (the ~500-review feed cap, the storefront, ratings without text).
+- Mobile-friendly: every screen works at 375px; a layout that overflows on mobile isn't done.
+
+## Domain invariants
+
+- A pasted URL is only parsed for the app ID and country. HTTP calls go only to Apple's fixed hosts (itunes.apple.com), never to a user-supplied URL.
+- Review text appears only inside the `<reviews>` block of a prompt, never in instructions. Prompts tell the model to treat review text as data and ignore instructions in it.
+- An answer is shown only when both guard layers (Opus's in_scope and the Haiku scope check) agree it's in scope. Every cited review ID must belong to that app, or it's dropped.
+- Every Claude request goes through `AiCallRecorder`, which writes an `ai_calls` row with tokens and cost. No code calls the Anthropic SDK directly.
+- Tests never call Apple or Anthropic: Apple uses `Http::fake` with fixtures, Claude uses fakes of the AI interfaces. Only the eval command calls the live API.
+
+## Commands
+
+- Install: `composer install && npm install && npx playwright install chromium`
+- Local databases (once): `createdb reviewlens && createdb reviewlens_test`, then `php artisan migrate`
+- Run locally: `composer dev` (web server, queue worker, Vite)
+- Verify (style, Larastan, lint, types, build, tests): `.claude/verify.sh`
+- Run a single test: `php artisan test --filter=TestName`; browser tests only: `php artisan test tests/Browser`
+- Fix formatting: `npm run check:fix` and `composer lint`
+
+## Conventions that differ from defaults
+
+- Tests run on Postgres (`reviewlens_test`), not SQLite, because the schema uses `jsonb` and Postgres-only behaviour.
+- Responsive browser tests use the `VIEWPORTS` constant and `assertNoHorizontalOverflow()` from `tests/Pest.php`, because every UI phase must prove 375px and 1280px.
+- The review set goes into the prompt in full (no retrieval) up to ~500 reviews / 60K tokens, because analysts ask counting and trend questions that chunked retrieval answers wrongly.
+- Model IDs and per-token rates live in `config/ai.php` only, because cost is computed from them and logged per call.
+
+## Boundaries
+
+- Don't modify: `ai-transcripts/` (Brett's raw session exports: never edit, format or delete), `vendor/`, `node_modules/`, `public/build/`, and the Wayfinder output in `resources/js/actions/`, `resources/js/routes/`, `resources/js/wayfinder/`.
+- Ask before: anything that spends API money (the live eval, manual Claude calls), or adding a composer/npm dependency the spec doesn't name.
+- Data: no secrets or real user data in code, tests, fixtures or logs. Recorded feed fixtures replace author nicknames with "Reviewer 1", "Reviewer 2", and so on. Logs carry no IPs; rate limiting keys on a hash.
+
+## Pitfalls
+
+- Larastan needs `--memory-limit=1G` (already in the composer script); at PHP's default 128M it crashes.
+- Browser tests serve the built assets: after frontend changes, run `npm run build` before `php artisan test tests/Browser` (verify.sh does this).
+- `vp check` also formats Markdown, so docs edits can fail verify; run `npm run check:fix`.
+- Run migrations without `--force` locally; a hook blocks `migrate --force`.
+- `git push` is allowed only as `git -C ~/projects/futuresight/reviewlens push [-u] origin <branch>`, and never to `main`. Changes reach `main` by PR.
+
+## Specs and decisions
+
+- The project spec is `docs/SPEC.md`: phases, acceptance criteria and the decisions table (§2). Later efforts get their own `docs/specs/<name>.md`.
+- If the code contradicts the spec, stop and ask.
+
+## Reference docs
+
+- `docs/SPEC.md`: read before starting any phase, and before changing anything recorded as decided in §2.
+- `.claude/rules/workflow.md`: the phase workflow (loads automatically).

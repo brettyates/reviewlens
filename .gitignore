@@ -28,7 +28,11 @@ yarn-error.log
 /.zed
 /.agents
 /.amp
-/.claude
+# Shared Claude Code config is tracked; personal settings and caches are not
+/.claude/*
+!/.claude/settings.json
+!/.claude/verify.sh
+!/.claude/rules/
 /.codex
 /.cursor
 /.factory
@@ -38,10 +42,12 @@ yarn-error.log
 /.pi
 /.mcp.json
 /AGENTS.md
-/CLAUDE.md
 /boost.json
 /opencode.json
 /opencode.jsonc
 
 # Browser test screenshots are regenerated on every run
 /tests/Browser/Screenshots
+
+# Editor swap files
+*.swp
