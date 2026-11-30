@@ -52,6 +52,7 @@ class SubjectPresenter
             'reviews_duplicate' => $ingestion->reviews_duplicate,
             'reviews_updated' => $ingestion->reviews_updated,
             'error' => $ingestion->error,
+            'themes_status' => $ingestion->themes_status?->value,
             'started_at' => $ingestion->started_at?->toIso8601String(),
             'finished_at' => $ingestion->finished_at?->toIso8601String(),
             'created_at' => $ingestion->created_at?->toIso8601String(),

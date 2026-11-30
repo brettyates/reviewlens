@@ -1,6 +1,7 @@
 <?php
 
 use GuzzleHttp\Promise\PromiseInterface;
+use GuzzleHttp\Psr7\Response;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -89,6 +90,21 @@ function appleResponse(string|array $body, int $status = 200): PromiseInterface
 function feedUrl(int $page, string $storefront = 'us', string $appId = '284882215'): string
 {
     return "itunes.apple.com/{$storefront}/rss/customerreviews/page={$page}/id={$appId}/*";
+}
+
+/**
+ * A recorded-shape Anthropic API response from tests/Fixtures/anthropic/, for the SDK's
+ * PSR-18 transporter.
+ */
+function anthropicResponse(string $name, int $status = 200, string $requestId = 'req_01Fixture'): Response
+{
+    $body = file_get_contents(__DIR__."/Fixtures/anthropic/{$name}.json");
+
+    if ($body === false) {
+        throw new RuntimeException("Missing fixture {$name}.");
+    }
+
+    return new Response($status, ['Content-Type' => 'application/json', 'request-id' => $requestId], $body);
 }
 
 /*
