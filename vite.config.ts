@@ -37,6 +37,7 @@ export default defineConfig({
     },
     lint: {
         ignorePatterns: [
+            'ai-transcripts/**',
             'vendor/**',
             'node_modules/**',
             'public/**',
@@ -60,6 +61,7 @@ export default defineConfig({
         singleAttributePerLine: false,
         htmlWhitespaceSensitivity: 'css',
         ignorePatterns: [
+            'ai-transcripts/**',
             '.github/**',
             'composer.json',
             'resources/js/components/ui/*',
