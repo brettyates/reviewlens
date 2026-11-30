@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Enums\IngestionStatus;
+use App\Enums\ThemesStatus;
 use App\Models\Ingestion;
 use App\Models\Review;
 use App\Reviews\Contracts\ReviewNormalizer;
@@ -71,8 +72,14 @@ class IngestReviews implements ShouldQueue
             return;
         }
 
-        $ingestion->forceFill(['status' => IngestionStatus::Succeeded, 'finished_at' => now()])->save();
+        $ingestion->forceFill([
+            'status' => IngestionStatus::Succeeded,
+            'finished_at' => now(),
+            'themes_status' => ThemesStatus::Pending,
+        ])->save();
         $subject->forceFill(['last_ingested_at' => now()])->save();
+
+        ExtractThemes::dispatch($ingestion);
     }
 
     /**

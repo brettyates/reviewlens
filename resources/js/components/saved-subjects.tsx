@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import IngestionController from '@/actions/App/Http/Controllers/IngestionController';
+import SubjectController from '@/actions/App/Http/Controllers/SubjectController';
 import SubjectIcon from '@/components/subject-icon';
 import { formatDateTime, formatNumber } from '@/lib/format';
 import type { Subject } from '@/types';
@@ -13,15 +13,8 @@ function SubjectLink({
     className?: string;
     children: React.ReactNode;
 }) {
-    if (subject.latest_ingestion_id === null) {
-        return <span className={className}>{children}</span>;
-    }
-
     return (
-        <Link
-            href={IngestionController.show(subject.latest_ingestion_id)}
-            className={className}
-        >
+        <Link href={SubjectController.show(subject.id)} className={className}>
             {children}
         </Link>
     );

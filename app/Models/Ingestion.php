@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\IngestionStatus;
+use App\Enums\ThemesStatus;
 use Carbon\CarbonImmutable;
 use Database\Factories\IngestionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -23,13 +24,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $reviews_duplicate
  * @property int $reviews_updated
  * @property string|null $error
+ * @property ThemesStatus|null $themes_status
+ * @property string|null $themes_error
  * @property CarbonImmutable|null $started_at
  * @property CarbonImmutable|null $finished_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Subject $subject
  */
-#[Fillable(['subject_id', 'status', 'pages_fetched', 'reviews_seen', 'reviews_new', 'reviews_duplicate', 'reviews_updated', 'error', 'started_at', 'finished_at'])]
+#[Fillable(['subject_id', 'status', 'pages_fetched', 'reviews_seen', 'reviews_new', 'reviews_duplicate', 'reviews_updated', 'error', 'themes_status', 'themes_error', 'started_at', 'finished_at'])]
 class Ingestion extends Model
 {
     /** @use HasFactory<IngestionFactory> */
@@ -72,6 +75,7 @@ class Ingestion extends Model
             'reviews_new' => 'integer',
             'reviews_duplicate' => 'integer',
             'reviews_updated' => 'integer',
+            'themes_status' => ThemesStatus::class,
             'started_at' => 'datetime',
             'finished_at' => 'datetime',
         ];

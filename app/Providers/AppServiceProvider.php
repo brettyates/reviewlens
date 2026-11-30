@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use Anthropic\Client;
+use App\Ai\AiCallRecorder;
+use App\Ai\Contracts\AiClient;
 use App\Http\Responses\ErrorPage;
 use App\Reviews\Contracts\ReviewProvider;
 use App\Reviews\ProviderRegistry;
@@ -28,6 +31,18 @@ class AppServiceProvider extends ServiceProvider
 
             return new ProviderRegistry(array_map(fn (string $class) => $app->make($class), $providers));
         });
+
+        // The key is passed explicitly (even when empty), so the SDK never falls back to a
+        // profile on disk. Only AiCallRecorder receives this client.
+        $this->app->singleton(Client::class, fn (): Client => new Client(
+            apiKey: (string) config('ai.api_key'),
+            requestOptions: [
+                'maxRetries' => (int) config('ai.max_retries'),
+                'timeout' => (float) config('ai.timeout'),
+            ],
+        ));
+
+        $this->app->bind(AiClient::class, AiCallRecorder::class);
     }
 
     /**

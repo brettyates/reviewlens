@@ -1,6 +1,7 @@
 import { Form, Head, Link, usePoll } from '@inertiajs/react';
 import { useEffect } from 'react';
 import RefreshSubjectController from '@/actions/App/Http/Controllers/RefreshSubjectController';
+import SubjectController from '@/actions/App/Http/Controllers/SubjectController';
 import StatusBadge from '@/components/status-badge';
 import SubjectIcon from '@/components/subject-icon';
 import AppLayout from '@/layouts/app-layout';
@@ -119,6 +120,15 @@ export default function ShowIngestion({
                     Apple’s public feed shows only the ~500 most recent reviews
                     for each storefront.
                 </p>
+
+                {ingestion.status === 'succeeded' && (
+                    <Link
+                        href={SubjectController.show(subject.id)}
+                        className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-blue-600 px-5 font-medium text-white hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-600/40 focus-visible:outline-none md:w-auto md:self-start"
+                    >
+                        View summary
+                    </Link>
+                )}
 
                 {!active && (
                     <Form

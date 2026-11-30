@@ -81,6 +81,16 @@ class Subject extends Model
     }
 
     /**
+     * The current theme set, in display order.
+     *
+     * @return HasMany<Theme, $this>
+     */
+    public function themes(): HasMany
+    {
+        return $this->hasMany(Theme::class)->orderBy('position');
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
