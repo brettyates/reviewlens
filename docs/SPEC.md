@@ -23,26 +23,28 @@ Constraints from the brief: no user auth, self-funded, production-ready, about 5
 
 ## 2. Decisions (from the interview)
 
-| Topic             | Decision                                                                                                                                                                                                                                                                  |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Platform          | Apple App Store. Reviews come from Apple's public customer-reviews feed. App metadata comes from the iTunes Lookup API.                                                                                                                                                   |
-| Why the App Store | It's public, has user-written text reviews with star ratings, and has a keyless JSON feed. G2, Capterra, Trustpilot, Yelp and Tripadvisor returned captchas or 403s to a plain request. Amazon and Google Maps put reviews behind sign-in. We don't evade bot protection. |
-| Storefront        | One per ingestion. The user picks a country, defaulting to the storefront in the URL, or `us`.                                                                                                                                                                            |
-| Ingestion extras  | A refresh button (re-ingest, de-duplicate), a list of saved apps on the home page, and queued ingestion with live progress. No CSV upload.                                                                                                                                |
-| Summary           | Coverage stats, rating charts (distribution and rating over time), and AI themes (praise and pain points, each linked to reviews).                                                                                                                                        |
-| Chat              | Answers cite reviews, and clicking a citation opens the review. Conversations are saved per app and survive a reload. No streaming and no suggested questions.                                                                                                            |
-| AI design         | **The system prompt is the primary guard**, as the brief asks. A **Haiku 5.5 scope check runs in parallel** as a second, independent layer, and an answer is shown only when both layers agree it's in scope.                                                             |
-| Answer model      | Claude Opus 5.5 (`claude-opus-5-5`), with structured output and prompt caching.                                                                                                                                                                                           |
-| Classifier model  | Claude Haiku 5.5 (`claude-haiku-5-5`), with structured output.                                                                                                                                                                                                            |
-| Abuse limits      | Per-IP rate limits, plus a bot filter ported from Watchlist's `BotFilter` (Brett approved this one exception).                                                                                                                                                            |
-| Guard proof       | A labelled eval suite of about 40 cases, run by an artisan command against the live models. Mocked tests run in CI.                                                                                                                                                       |
-| Stack             | Latest Laravel (13.x) with the official **React starter kit**: Inertia, React, TypeScript in strict mode, Tailwind, shadcn/ui. Auth is removed. Postgres on **Neon**. **Database queue** on Neon.                                                                         |
-| UI                | An analyst workbench: the app header, the summary on the left and the chat on the right. Light and dark mode. **Mobile-friendly** (§4a).                                                                                                                                  |
-| AI logging        | Every Claude request is stored with its prompt, response, tokens (including cache) and cost (`ai_calls`, §4).                                                                                                                                                             |
-| Hosting           | Laravel Cloud at `reviewlens.brettyates.com`. Brett creates the Neon project and the Cloud app from a checklist, and adds the DNS record.                                                                                                                                 |
-| Repo              | Private GitHub repo. Brett invites the reviewers.                                                                                                                                                                                                                         |
-| Tracking          | One REV issue per phase in the Linear project "ReviewLens".                                                                                                                                                                                                               |
-| Transcripts       | Brett exports them. The spec only reserves `ai-transcripts/`.                                                                                                                                                                                                             |
+| Topic                | Decision                                                                                                                                                                                                                                                                                                                                      |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Platform             | Apple App Store. Reviews come from Apple's public customer-reviews feed. App metadata comes from the iTunes Lookup API.                                                                                                                                                                                                                       |
+| Why the App Store    | It's public, has user-written text reviews with star ratings, and has a keyless JSON feed. G2, Capterra, Trustpilot, Yelp and Tripadvisor returned captchas or 403s to a plain request. Amazon and Google Maps put reviews behind sign-in. We don't evade bot protection.                                                                     |
+| Storefront           | One per ingestion. The user picks a country, defaulting to the storefront in the URL, or `us`.                                                                                                                                                                                                                                                |
+| Review normalization | Providers sit behind a `ReviewProvider` contract and a `ReviewNormalizer` that maps raw payloads to one `NormalizedReview` shape. Everything downstream (the job, the summary, themes, prompts) works only from normalized `subjects` and `reviews`. The App Store is the only provider shipped; a second one is not built speculatively.     |
+| Ingestion extras     | A refresh button (re-ingest, de-duplicate; changed reviews are updated in place), a list of saved apps on the home page, and queued ingestion with live progress. Submitting an already-saved app counts as a refresh. No CSV upload.                                                                                                         |
+| Unknown app ID       | Checked with the lookup on submit. No match → a validation error ("App not found"); nothing is saved or queued.                                                                                                                                                                                                                               |
+| Summary              | Coverage stats, rating charts (distribution and rating over time), and AI themes (praise and pain points, each linked to reviews).                                                                                                                                                                                                            |
+| Chat                 | Answers cite reviews, and clicking a citation opens the review. Conversations are saved per app and survive a reload. No streaming and no suggested questions.                                                                                                                                                                                |
+| AI design            | **The system prompt is the primary guard**, as the brief asks. A **Haiku 5.5 scope check runs in parallel** as a second, independent layer, and an answer is shown only when both layers agree it's in scope.                                                                                                                                 |
+| Answer model         | Claude Opus 5.5 (`claude-opus-5-5`), with structured output and prompt caching.                                                                                                                                                                                                                                                               |
+| Classifier model     | Claude Haiku 5.5 (`claude-haiku-5-5`), with structured output.                                                                                                                                                                                                                                                                                |
+| Abuse limits         | Per-IP rate limits (trusted proxies set, so the client IP is seen behind Laravel Cloud's proxy), plus a bot filter ported from Watchlist's `BotFilter` (Brett approved this one exception) that also blocks empty user agents and scripted clients.                                                                                           |
+| Guard proof          | A labelled eval suite of about 40 cases, run by an artisan command against the live models. Mocked tests run in CI.                                                                                                                                                                                                                           |
+| Stack                | Latest Laravel (13.x) with the official **React starter kit**: Inertia, React, TypeScript in strict mode, Tailwind. Phase 0 installed the blank kit, so Phase 1 uses plain Tailwind; adding shadcn/ui in Phase 2 needs Brett's approval. Auth is removed, including the shared `auth` prop. Postgres on **Neon**. **Database queue** on Neon. |
+| UI                   | An analyst workbench: the app header, the summary on the left and the chat on the right. Light and dark mode. **Mobile-friendly** (§4a).                                                                                                                                                                                                      |
+| AI logging           | Every Claude request is stored with its prompt, response, tokens (including cache) and cost (`ai_calls`, §4).                                                                                                                                                                                                                                 |
+| Hosting              | Laravel Cloud at `reviewlens.brettyates.com`. Brett creates the Neon project and the Cloud app from a checklist, and adds the DNS record.                                                                                                                                                                                                     |
+| Repo                 | Private GitHub repo. Brett invites the reviewers.                                                                                                                                                                                                                                                                                             |
+| Tracking             | One REV issue per phase in the Linear project "ReviewLens".                                                                                                                                                                                                                                                                                   |
+| Transcripts          | Brett exports them. The spec only reserves `ai-transcripts/`.                                                                                                                                                                                                                                                                                 |
 
 ### Is tiered AI necessary? (assessment)
 
@@ -61,20 +63,34 @@ Running both models costs prompt-cache sharing, because caches are per model. Ha
 
 ## 3. Data source
 
-The endpoints below come from domain knowledge, not from a fresh check. **Phase 1 starts by fetching each one once and saving the responses as test fixtures.** If any shape differs from this section, stop and ask before redesigning.
+### Provider architecture
+
+Review sources are **providers**, so another platform (products, restaurants, businesses) can be added later without touching anything downstream. Only the App Store ships now.
+
+- **`ReviewProvider`** (`app/Reviews/Contracts`): `key()` (e.g. `app_store`), `supports(url)`, `parseUrl(url): SubjectRef` (provider, external ID, locale), `lookup(SubjectRef): ?SubjectDetails` (name, kind, icon, rating totals, metadata; null when not found), and `fetchPage(SubjectRef, page)`, which returns raw provider entries.
+- **`ReviewNormalizer`**: maps one raw entry to an immutable **`NormalizedReview`**: provider, external_id, rating (int 1–5; a provider on another scale keeps its original rating and scale in metadata), title (nullable), body, author_display, published_at (UTC), language (nullable), and `metadata` for provider-specific fields.
+- **`ProviderRegistry`** resolves a pasted URL to the provider whose `supports()` matches, or rejects it with a helpful message.
+- **Nothing downstream reads a provider's raw shape.** The ingestion job, the summary, themes and every prompt use normalized `subjects` and `reviews` (§4).
+
+### App Store (the first provider)
+
+Phase 1 checked each endpoint on 2026-11-30 and saved anonymised fixtures (author names become "Reviewer N"; `author.uri` account IDs are removed).
 
 - **Reviews feed:** `https://itunes.apple.com/{cc}/rss/customerreviews/page={1..10}/id={appId}/sortby=mostrecent/json`
-    - About 50 reviews per page and at most 10 pages, so about 500 of the most recent reviews per storefront.
-    - Each `feed.entry[]` has an `id` (the review ID), `author.name`, `im:rating`, `im:version`, `title`, `content`, `updated`, `im:voteSum` and `im:voteCount`. All values sit under `.label`.
-    - A page with no `entry` means the end of the feed.
+    - 50 reviews per page and at most 10 pages, so about 500 of the most recent reviews per storefront.
+    - Each `feed.entry[]` has an `id` (the review ID), `author.name`, `im:rating`, `im:version`, `title`, `content`, `updated`, `im:voteSum` and `im:voteCount`. All values sit under `.label`. The normalizer puts `im:version`, `im:voteSum` and `im:voteCount` in metadata (`app_version`, `vote_sum`, `vote_count`).
+    - A page with no `entry` means the end of the feed. A single review may arrive as an object rather than an array; both are accepted.
+    - **Page 11 returns HTTP 400** ("page depth is limited to 10"), not an empty page, so the client never requests past page 10.
+    - The body is JSON served as `text/javascript`.
 - **App metadata:** `https://itunes.apple.com/lookup?id={appId}&country={cc}`
     - Returns `trackName`, `sellerName`, `artworkUrl512`, `primaryGenreName`, `version`, `averageUserRating` and `userRatingCount`.
     - `userRatingCount` counts star-only ratings too. The summary must explain that reviews ingested < ratings.
+    - **An unknown app ID** gives `resultCount: 0` here, while the feed returns 200 with no entries (indistinguishable from an app with no reviews). So the lookup runs on submit, and no match is a validation error; nothing is queued.
 - **URL parsing:**
     - Accept `apps.apple.com/{cc}/app/{slug}/id{digits}`, `apps.apple.com/app/id{digits}`, and legacy `itunes.apple.com/...` forms, with or without query strings.
     - Pull out the numeric ID and the optional `{cc}`.
     - Reject any other host, with a helpful message.
-- **Security: we never fetch the URL the user typed.** We take the ID from it and call only the fixed Apple hosts above, which rules out SSRF.
+- **Security: we never fetch the URL the user typed.** Every provider takes the ID from it and calls only its own fixed hosts (here, Apple's), which rules out SSRF.
 - **Politeness:**
     - Requests are sequential, with a short delay between pages.
     - The `User-Agent` identifies ReviewLens. Use a generic contact, never a personal email.
@@ -84,9 +100,8 @@ The endpoints below come from domain knowledge, not from a fresh check. **Phase 
 
 - **One Laravel app.** Inertia renders React pages, and there's no separate API, CORS or second deploy.
 - **Services**, all in `app/`:
-    - `AppStoreUrl` parses and validates the URL.
-    - `AppStoreClient` calls the lookup and feed endpoints.
-    - `IngestReviews` is a queued job.
+    - `ProviderRegistry` and the App Store provider (`AppStoreUrl` parses the URL, `AppStoreClient` calls the lookup and feed endpoints, `AppStoreNormalizer` maps entries), as in §3.
+    - `IngestReviews` is a queued, provider-agnostic job that stores normalized reviews.
     - `ThemeExtractor` is a queued job that runs after ingestion.
     - `ScopeClassifier` makes the Haiku call.
     - `ReviewAnalyst` makes the Opus call.
@@ -105,19 +120,22 @@ The endpoints below come from domain knowledge, not from a fresh check. **Phase 
 
 ### Data model (Postgres)
 
-- `apps`
-    - Columns: id, apple_id, storefront (2 chars), name, developer, icon_url, genre, average_rating, rating_count, current_version, last_ingested_at, timestamps.
-    - Unique on (apple_id, storefront).
+A **subject** is the thing being reviewed: an app now, later a product, place or business. Model `Subject`.
+
+- `subjects`
+    - Columns: id, provider (e.g. `app_store`), external_id (string; the Apple app ID), locale (string, not null; the storefront for the App Store), kind (`app|product|place|business`; only `app` is used), name, icon_url (nullable), average_rating (nullable), rating_count (nullable), metadata (jsonb: developer, genre, current_version for apps), last_ingested_at, timestamps.
+    - Unique on (provider, external_id, locale).
 - `ingestions`
-    - Columns: id, app_id, status (`queued|running|succeeded|failed`), pages_fetched, reviews_seen, reviews_new, reviews_duplicate, error (nullable text), started_at, finished_at, timestamps.
-- `reviews`
-    - Columns: id, app_id, apple_review_id, author, rating (1–5), title, body, app_version, vote_sum, vote_count, reviewed_at, timestamps.
-    - Unique on (app_id, apple_review_id). Index on (app_id, reviewed_at).
+    - Columns: id, subject_id, status (`queued|running|succeeded|failed`), pages_fetched (every page requested), reviews_seen, reviews_new, reviews_duplicate, reviews_updated (duplicates whose content changed), error (nullable text), started_at, finished_at, timestamps.
+- `reviews`: normalized fields only.
+    - Columns: id, subject_id, external_id, rating (1–5), title (nullable), body, author_display (nullable), published_at (UTC), language (nullable), metadata (jsonb: provider-specific fields such as `app_version`, `vote_sum`, `vote_count`), timestamps.
+    - Unique on (subject_id, external_id). Index on (subject_id, published_at).
+    - A re-run counts an existing review as a duplicate and updates its content if it changed.
 - `themes`
-    - Columns: id, app_id, ingestion_id, kind (`praise|pain_point`), label, summary, review_count, review_ids (jsonb), position, timestamps.
+    - Columns: id, subject_id, ingestion_id, kind (`praise|pain_point`), label, summary, review_count, review_ids (jsonb), position, timestamps.
 - `conversations`
-    - Columns: id, uuid (public), app_id, timestamps.
-    - The browser keeps conversation UUIDs per app in localStorage.
+    - Columns: id, uuid (public), subject_id, timestamps.
+    - The browser keeps conversation UUIDs per subject in localStorage.
     - Anyone with a conversation's URL can read it, since there's no auth. Note this in the README's assumptions.
 - `messages`
     - Columns: id, conversation_id, role (`user|assistant`), content, cited_review_ids (jsonb), outcome (`answered|declined`), decline_category (nullable), guard (jsonb: both layers' verdicts), total_cost_usd (decimal; the sum of its `ai_calls`), timestamps.
@@ -131,7 +149,7 @@ The endpoints below come from domain knowledge, not from a fresh check. **Phase 
     - Columns:
         - id
         - purpose (`answer|scope_check|themes|eval`)
-        - app_id, ingestion_id, conversation_id, message_id (each nullable, whichever apply)
+        - subject_id, ingestion_id, conversation_id, message_id (each nullable, whichever apply)
         - model, and model_used (they differ if a server-side fallback answered)
         - prompt_version: the system prompt file's name and a content hash
         - effort, max_tokens
@@ -163,7 +181,7 @@ The endpoints below come from domain knowledge, not from a fresh check. **Phase 
     - Below `lg`: a sticky app header with two tabs, **Summary** and **Chat**. The chat input is pinned to the bottom and respects the safe-area inset.
 - **Review panel:**
     - Desktop: a side sheet.
-    - Mobile: a bottom sheet (shadcn `Sheet`/`Drawer`).
+    - Mobile: a bottom sheet (shadcn `Sheet`/`Drawer`, subject to the Phase 2 shadcn approval in §2).
 - **Charts:** use responsive containers. On small screens they drop dense axis labels, and tap tooltips replace hover.
 - **Touch and input:**
     - Tap targets are at least 44×44px.
@@ -182,8 +200,8 @@ The endpoints below come from domain knowledge, not from a fresh check. **Phase 
 **Answer call (Opus 5.5):**
 
 - **System prompt.** It's frozen and versioned in `resources/prompts/analyst.md`. It covers:
-    - **Role:** a review analyst for _this_ app, on _this_ storefront, on the Apple App Store.
-    - **Data contract:** the reviews are in `<reviews>`, each tagged with its ID, rating, version and date.
+    - **Role:** a review analyst for _this_ subject (an app today), in _this_ locale (the storefront), on _this_ provider (the Apple App Store). These come from the `subjects` row, not hard-coded.
+    - **Data contract:** the reviews are in `<reviews>`, built only from normalized `reviews` rows: each tagged with its ID, rating and date, plus the provider's metadata worth showing (for the App Store, the app version).
     - **Hard scope rules:** answer only from these reviews.
         - Decline other platforms (Google Play, Amazon and so on).
         - Decline competitors' data, general or world knowledge (weather, news, facts not in the reviews), advice unrelated to the reviews, coding, and questions about the AI itself.
@@ -191,7 +209,7 @@ The endpoints below come from domain knowledge, not from a fresh check. **Phase 
     - **Nuance:** if _reviewers_ mention a competitor ("switched from X"), reporting what the reviews say is in scope. Facts about X itself are not.
     - **Grounding:** cite review IDs for every claim, give counts when asked, and say so when the reviews don't contain the answer.
     - **Declining:** a brief, polite and explicit decline that names the category and suggests an in-scope question.
-- **Prompt cache.** One breakpoint after `system` plus the `<reviews>` block, which is stable per app ingestion. Conversation turns come after it.
+- **Prompt cache.** One breakpoint after `system` plus the `<reviews>` block, which is stable per subject ingestion. Conversation turns come after it.
 - **Structured output** (`output_config.format`):
 
     ```json
@@ -207,7 +225,7 @@ The endpoints below come from domain knowledge, not from a fresh check. **Phase 
 
 **Scope check (Haiku 5.5):**
 
-- **Input:** the app name, platform, storefront, a list of review topics (the theme labels), the last 4 turns, and the new question. It gets no review text.
+- **Input:** the subject's name and kind, the provider, the locale (storefront), a list of review topics (the theme labels), the last 4 turns, and the new question. It gets no review text.
 - **Structured output:** `{ "verdict": "in_scope | out_of_scope | unsure", "category": ..., "reason": "string" }`.
 
 **Decision (`AskQuestion`):**
@@ -216,7 +234,7 @@ The endpoints below come from domain knowledge, not from a fresh check. **Phase 
 - If Opus says out of scope, **or** Haiku says `out_of_scope`, the user sees a decline. Opus's decline wording is used if it has one; otherwise a template for the category is used.
 - If Haiku says `unsure`, Opus's judgement wins.
 - Whenever the two disagree, the `guard` jsonb records it for review and for new eval cases.
-- **Citations are checked** after the answer: any ID not in this app's reviews is dropped, and an answer left with no valid citations gets a "no supporting reviews" note.
+- **Citations are checked** after the answer: any ID not in this subject's reviews is dropped, and an answer left with no valid citations gets a "no supporting reviews" note.
 - **Limits:**
     - Questions are capped at 500 characters.
     - Each conversation sends at most 20 prior turns.
@@ -226,14 +244,16 @@ The endpoints below come from domain knowledge, not from a fresh check. **Phase 
 
 - **Rate limits** (Laravel `RateLimiter`, keyed by IP):
     - Ingestion and refresh: 5 per hour per IP.
-    - Refreshing the same app: once per 10 minutes.
+    - Refreshing the same subject: once per 10 minutes. Submitting an already-saved subject from the home page counts as a refresh.
+    - Trusted proxies are configured (`bootstrap/app.php`), so the limits key on the client's IP behind Laravel Cloud's proxy, not the proxy's.
     - Questions: 20 per hour per IP.
     - Limited requests get a friendly 429 page or toast that says when to retry.
 - **Bot filter:**
     - Port `BotFilter`'s user-agent rules from the Watchlist website (`app/Support/Analytics/BotFilter.php`) into middleware `BlockBots` on the ingest, refresh and ask routes.
-    - Rules to port: the substring blocklist, and the spoofed-Chrome check, whose version ceiling is computed from the date.
-    - Leave out Watchlist-specific parts: the SQL query helpers, the excluded-countries list and the comments about WhatsApp and other channels.
-    - Port the matching unit tests.
+    - Rules to port: the substring blocklist, the spoofed-Chrome check (whose version ceiling is computed from the date) and the fake-Safari WebKit check.
+    - Added rules: block empty user agents and scripted clients (`curl`, `wget`, `python-requests`, `python-urllib`, `httpx`, `Go-http-client`, `Java`, `libwww`, `okhttp` and similar).
+    - Leave out Watchlist-specific parts: the SQL query helpers, the excluded-countries list, the `WhatsApp/` rule and the comments about WhatsApp and other channels.
+    - Port the matching unit tests, and add unit tests for the per-user-agent checks.
     - Blocked requests get a 403 with a short message.
 - **Prompt-injection safety:** see §5. Model output is rendered as sanitised markdown, with no raw HTML.
 
@@ -251,10 +271,10 @@ The endpoints below come from domain knowledge, not from a fresh check. **Phase 
 - **`.claude/verify.sh`** runs all of the above and exits non-zero on any failure.
 - **CI:** a GitHub Actions workflow runs `verify.sh` against Postgres on every push and PR.
 - **Tests never call Apple or Anthropic.**
-    - Apple calls use `Http::fake` with recorded fixtures.
+    - Provider calls (Apple today) use `Http::fake` with recorded, anonymised fixtures.
     - Claude calls go through fake implementations of the two AI interfaces.
 - **Scope-guard eval:** `php artisan reviewlens:eval-guard`.
-    - About 40 labelled cases in `tests/Evals/guard-cases.json`, run against a fixture app's reviews.
+    - About 40 labelled cases in `tests/Evals/guard-cases.json`, run against a fixture subject's reviews.
     - Categories: in-scope (counts, trends, versions, sentiment, competitor mentions _by reviewers_), other platforms, competitors' own data, world knowledge, off-topic, multi-turn drift, and prompt injection (including a poisoned review in the fixture).
     - It calls the live API, needs `ANTHROPIC_API_KEY`, costs about $0.50 per run and is not part of CI.
     - It prints a pass rate per category and writes `docs/eval-results.md`, which the README links.
@@ -288,38 +308,45 @@ Each phase is one REV issue. We pause at the end of every phase for review. Phas
 
 ### Phase 1: App Store ingestion (REV-2)
 
+The detailed plan is `docs/specs/phase-1-ingestion-plan.md`.
+
 1. Record fixtures by fetching the feed and lookup endpoints once for a known app. Check them against §3.
-2. Add the migrations and models from §4 (`apps`, `ingestions`, `reviews`).
-3. Build `AppStoreUrl`, `AppStoreClient`, and the `IngestReviews` job (paging, de-duplication, counts, failure handling).
-4. Build the home page: URL input, country select, and the saved-apps list (icon, name, storefront, review count, last ingested).
-5. Build the ingestion progress page using `usePoll`, and the refresh action.
-6. Add the `BlockBots` middleware and the rate limits from §6.
+2. Add the migrations and models from §4 (`subjects`, `ingestions`, `reviews`).
+3. Build the provider layer from §3 (`ReviewProvider`, `ReviewNormalizer`, `NormalizedReview`, `ProviderRegistry`) with the App Store provider, and the provider-agnostic `IngestReviews` job (paging, de-duplication and updates, counts, failure handling).
+4. Validate the app ID with the lookup on submit.
+5. Build the home page: URL input, country select, and the saved-apps list (icon, name, storefront, review count, last ingested).
+6. Build the ingestion progress page using `usePoll`, and the refresh action. Components take a subject; copy stays App-Store-specific.
+7. Add the `BlockBots` middleware, the rate limits and trusted proxies from §6. Remove the starter kit's shared `auth` prop.
 
 **Acceptance (Pest):**
 
 - URL parsing covers the valid forms and rejects other hosts.
+- The registry resolves App Store URLs to the App Store provider and rejects others, without fetching anything.
+- The App Store normalizer maps fixture entries correctly, including a single-entry object.
+- A contract test shows every registered provider's normalized output meets the `NormalizedReview` invariants (rating 1–5, ID and body present, UTC date).
+- An unknown app ID gives a validation error, and no subject or ingestion is created.
 - An ingestion over faked feed pages stores the right reviews and counts, and stops at an empty page.
-- Re-running counts duplicates and adds no rows.
+- Re-running counts duplicates, adds no rows, and updates a review whose content changed.
 - A failed page marks the ingestion failed and stores the error.
 - The 6th ingestion in an hour from one IP returns 429.
-- A bot user agent gets a 403, and a current real Chrome user agent passes.
+- A bot user agent (including an empty one and `curl`) gets a 403, and a current real Chrome user agent passes.
 - Browser tests at 375px and 1280px for the home and progress pages pass: no horizontal overflow, and the controls are visible.
 - `verify.sh` is green.
 
 ### Phase 2: ingestion summary (REV-3)
 
 1. Add the `ai_calls` migration, `config/ai.php` (rates checked against the pricing page and dated) and `AiCallRecorder`. Every Claude call goes through it.
-2. Add the `themes` migration and the `ThemeExtractor` job. It makes one Opus call with structured output and runs after a successful ingestion or refresh.
-3. Build the app page's summary panel:
+2. Add the `themes` migration and the `ThemeExtractor` job. It reads normalized reviews only, makes one Opus call with structured output and runs after a successful ingestion or refresh.
+3. Build the subject page's summary panel (an app page today), from normalized `subjects` and `reviews` only:
     - **Coverage:** reviews ingested, date range, storefront, duplicates skipped, and pages fetched. Also the feed-cap note ("Apple's public feed exposes the ~500 most recent reviews; this app has N ratings in total").
-    - **Charts:** star distribution and average rating by month, using Recharts through shadcn charts.
+    - **Charts:** star distribution and average rating by month, using Recharts (through shadcn charts if Brett approves adding shadcn/ui at Phase 2 start; see §2).
     - **Themes:** praise and pain points with counts. Clicking a theme lists its reviews.
 4. A data-readiness badge: "Ready for analysis" when there are at least 20 reviews and themes are done, and otherwise a clear warning.
 
 **Acceptance (Pest):**
 
 - The summary endpoint returns correct aggregates for a seeded data set.
-- `ThemeExtractor`, with a fake AI client, stores themes and drops review IDs that don't exist.
+- `ThemeExtractor`, with a fake AI client, stores themes and drops review IDs that don't belong to that subject.
 - `AiCallRecorder` writes an `ai_calls` row for a successful call, an API error and a refusal.
     - Each row has the right purpose, model, all four token counts, and cost.
     - Cost is checked against a hand-calculated example that includes cache reads and cache writes.
@@ -332,7 +359,7 @@ Each phase is one REV issue. We pause at the end of every phase for review. Phas
 
 1. Add the `conversations` and `messages` migrations, and the system prompt file.
 2. Build `ReviewAnalyst` (Opus), `ScopeClassifier` (Haiku) and `AskQuestion`, with the decision matrix and citation checking. Both AI calls go through `AiCallRecorder`, linked to the message.
-3. Build the chat UI in the workbench: conversations kept per app, citation chips, the review side panel (a bottom sheet on mobile), and decline styling.
+3. Build the chat UI in the workbench: conversations kept per subject, citation chips, the review side panel (a bottom sheet on mobile), and decline styling.
 4. Build the eval command and the case file. Eval calls are logged with purpose `eval`.
 5. Build the `/usage` page: spend by day and by purpose, and the average cost per question.
 
@@ -386,9 +413,13 @@ Each phase is one REV issue. We pause at the end of every phase for review. Phas
 
 - `curl -sI https://reviewlens.brettyates.com` returns 200 over HTTPS.
 - On production, an ingestion of a known app reaches `succeeded`.
-- An in-scope question gets an answer with citations, and an out-of-scope question gets a decline. Show these with curl/Inertia requests or a short screen recording.
+- An in-scope question gets an answer with citations, and an out-of-scope question gets a decline. Show these with curl/Inertia requests that send a browser `User-Agent` (the bot filter blocks curl's own), or a short screen recording.
 - CI is green on `main`.
 - The README covers every item the brief lists.
+
+### Optional, after all phases: Steam provider
+
+Only if Brett decides to after the MVP ships. Steam would be a real second provider to prove the normalization layer: an official keyless endpoint, `store.steampowered.com/appreviews/{appid}?json=1`, with cursor pagination, thumbs up/down ratings, playtime, votes and language metadata, and `kind = product`. The endpoint is unverified: probe it before planning this.
 
 ## 9. Risks and open points
 

@@ -4,22 +4,23 @@ Rigor: production
 
 ## What this is
 
-A public portal for Online Reputation Management analysts. Paste an Apple App Store app URL; ReviewLens ingests that app's recent reviews from one storefront, shows an ingestion summary (coverage, rating charts, AI themes), and answers questions about those reviews only, refusing other platforms, competitors' data and general knowledge. Built as a hiring take-home: no login, self-funded, deployed to Laravel Cloud at reviewlens.brettyates.com. Stage: in development, phase by phase.
+A public portal for Online Reputation Management analysts. Paste a review-source URL; the matching provider ingests that subject's recent reviews into one normalized review format, and everything after ingestion works from that format. The Apple App Store (one storefront per ingestion) is the only provider today. ReviewLens shows an ingestion summary (coverage, rating charts, AI themes), and answers questions about those reviews only, refusing other platforms, competitors' data and general knowledge. Built as a hiring take-home: no login, self-funded, deployed to Laravel Cloud at reviewlens.brettyates.com. Stage: in development, phase by phase.
 
 ## What matters most
 
 - Scope guard first: the Q&A never answers outside the ingested reviews. A guard change that lowers the eval pass rate is a regression, even if answers read better.
 - Every AI call is accounted for: each Claude request is logged with tokens and cost.
-- Honest data: the summary always says what was and wasn't ingested (the ~500-review feed cap, the storefront, ratings without text).
+- Honest data: the summary always says what was and wasn't ingested (the provider's review cap, the locale, ratings without text).
 - Mobile-friendly: every screen works at 375px; a layout that overflows on mobile isn't done.
 
 ## Domain invariants
 
-- A pasted URL is only parsed for the app ID and country. HTTP calls go only to Apple's fixed hosts (itunes.apple.com), never to a user-supplied URL.
+- A pasted URL is only parsed, by the matching provider, for the subject ID and locale. Each provider calls only its own fixed hosts, never a user-supplied URL.
+- Only a provider's client and normalizer read its raw payloads. Jobs, the summary and every prompt work from `NormalizedReview` and the `subjects`/`reviews` tables.
 - Review text appears only inside the `<reviews>` block of a prompt, never in instructions. Prompts tell the model to treat review text as data and ignore instructions in it.
-- An answer is shown only when both guard layers (Opus's in_scope and the Haiku scope check) agree it's in scope. Every cited review ID must belong to that app, or it's dropped.
+- An answer is shown only when both guard layers (Opus's in_scope and the Haiku scope check) agree it's in scope. Every cited review ID must belong to that subject, or it's dropped.
 - Every Claude request goes through `AiCallRecorder`, which writes an `ai_calls` row with tokens and cost. No code calls the Anthropic SDK directly.
-- Tests never call Apple or Anthropic: Apple uses `Http::fake` with fixtures, Claude uses fakes of the AI interfaces. Only the eval command calls the live API.
+- Tests never call a review provider or Anthropic: providers use `Http::fake` with fixtures in `tests/Fixtures/<provider>/`, Claude uses fakes of the AI interfaces. Only the eval command calls the live API.
 
 ## Commands
 
@@ -36,12 +37,13 @@ A public portal for Online Reputation Management analysts. Paste an Apple App St
 - Responsive browser tests use the `VIEWPORTS` constant and `assertNoHorizontalOverflow()` from `tests/Pest.php`, because every UI phase must prove 375px and 1280px.
 - The review set goes into the prompt in full (no retrieval) up to ~500 reviews / 60K tokens, because analysts ask counting and trend questions that chunked retrieval answers wrongly.
 - Model IDs and per-token rates live in `config/ai.php` only, because cost is computed from them and logged per call.
+- Adding a provider means a `ReviewProvider` and `ReviewNormalizer` in `app/Reviews/Providers/<Name>/`, registered in `config/reviews.php`; `tests/Unit/Reviews/ProviderContractTest.php` must pass for it.
 
 ## Boundaries
 
 - Don't modify: `ai-transcripts/` (Brett's raw session exports: never edit, format or delete), `vendor/`, `node_modules/`, `public/build/`, and the Wayfinder output in `resources/js/actions/`, `resources/js/routes/`, `resources/js/wayfinder/`.
 - Ask before: anything that spends API money (the live eval, manual Claude calls), or adding a composer/npm dependency the spec doesn't name.
-- Data: no secrets or real user data in code, tests, fixtures or logs. Recorded feed fixtures replace author nicknames with "Reviewer 1", "Reviewer 2", and so on. Logs carry no IPs; rate limiting keys on a hash.
+- Data: no secrets or real user data in code, tests, fixtures or logs. Recorded fixtures replace author names with "Reviewer 1", "Reviewer 2", and so on, and strip account IDs from author profile URLs (App Store: `author.uri`). Logs carry no IPs; rate limiting keys on a hash.
 
 ## Pitfalls
 
@@ -60,3 +62,4 @@ A public portal for Online Reputation Management analysts. Paste an Apple App St
 
 - `docs/SPEC.md`: read before starting any phase, and before changing anything recorded as decided in §2.
 - `.claude/rules/workflow.md`: the phase workflow (loads automatically).
+- `docs/agent/providers/`: read only when working on a review provider (adding one, or changing URL parsing, fetching or normalization). One file per provider; `README.md` covers adding a new one.

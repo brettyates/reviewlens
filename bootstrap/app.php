@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\BlockBots;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -14,6 +15,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Laravel Cloud's proxy sits in front of the app; trust it so per-IP limits see the client.
+        $middleware->trustProxies(at: '*');
+
+        $middleware->alias([
+            'block-bots' => BlockBots::class,
+        ]);
+
         $middleware->web(append: [
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,

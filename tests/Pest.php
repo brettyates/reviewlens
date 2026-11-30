@@ -1,6 +1,8 @@
 <?php
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /*
@@ -17,6 +19,9 @@ use Tests\TestCase;
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature', 'Browser');
+
+// Unit tests get the container (config, Http fakes) but no database.
+pest()->extend(TestCase::class)->in('Unit');
 
 /*
 |--------------------------------------------------------------------------
@@ -44,9 +49,46 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/** A current, real desktop Chrome user agent: passes the bot filter. */
+const CHROME_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36';
+
+/**
+ * A recorded App Store response from tests/Fixtures/app_store/.
+ */
+function appStoreFixture(string $name): string
 {
-    // ..
+    $contents = file_get_contents(__DIR__."/Fixtures/app_store/{$name}.json");
+
+    if ($contents === false) {
+        throw new RuntimeException("Missing fixture {$name}.");
+    }
+
+    return $contents;
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function appStoreFixtureJson(string $name): array
+{
+    return json_decode(appStoreFixture($name), true, flags: JSON_THROW_ON_ERROR);
+}
+
+/**
+ * Apple serves both endpoints as text/javascript, with a JSON body.
+ */
+function appleResponse(string|array $body, int $status = 200): PromiseInterface
+{
+    return Http::response(
+        is_array($body) ? json_encode($body, JSON_THROW_ON_ERROR) : $body,
+        $status,
+        ['Content-Type' => 'text/javascript; charset=UTF-8'],
+    );
+}
+
+function feedUrl(int $page, string $storefront = 'us', string $appId = '284882215'): string
+{
+    return "itunes.apple.com/{$storefront}/rss/customerreviews/page={$page}/id={$appId}/*";
 }
 
 /*
