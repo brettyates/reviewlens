@@ -1,0 +1,2568 @@
+{
+    "feed": {
+        "author": {
+            "name": {
+                "label": "iTunes Store"
+            },
+            "uri": {
+                "label": "http://www.apple.com/itunes/"
+            }
+        },
+        "entry": [
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 1"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T17:22:30-07:00"
+                },
+                "im:rating": {
+                    "label": "1"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838946252"
+                },
+                "title": {
+                    "label": "Reel algorithm"
+                },
+                "content": {
+                    "label": "The most incompetent app in human history. Block unwanted content and only get that content. These are the dumbest developers on the planet.",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 2"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T17:12:09-07:00"
+                },
+                "im:rating": {
+                    "label": "3"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838918749"
+                },
+                "title": {
+                    "label": "My favorite pastime"
+                },
+                "content": {
+                    "label": "I usually would have given fb an 5 star rating but I don’t like the fact that when one post a video fb now owns it and only lets you keep the video up for a short period of time. I think that I should be in charge and control my own videos and my videos don’t come off of my page until I want them to and if I want them to!! 💯",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 3"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T16:50:31-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838862680"
+                },
+                "title": {
+                    "label": "Definitely a really good app"
+                },
+                "content": {
+                    "label": "One thing I gotta point out is Facebook market place is really adding to look at and just the whole app is easy to navigate",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 4"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T16:37:34-07:00"
+                },
+                "im:rating": {
+                    "label": "2"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838829320"
+                },
+                "title": {
+                    "label": "AI Algorithms"
+                },
+                "content": {
+                    "label": "Please fix the algorithms for comments and bring back the sort options for most recent, all, etc. Half the time someone replies to me I can’t even view their comment and reply. What is the point of social media if you can’t be social?",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 5"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T15:42:58-07:00"
+                },
+                "im:rating": {
+                    "label": "1"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838691076"
+                },
+                "title": {
+                    "label": "Disabled for no reason"
+                },
+                "content": {
+                    "label": "My facebook account of 15 years was disabled due to a connected instagram account breaking rules. This is an account I don’t even manage and I have no idea what it did wrong. No recourse… just disabled.",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 6"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T15:40:48-07:00"
+                },
+                "im:rating": {
+                    "label": "1"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838685752"
+                },
+                "title": {
+                    "label": "NEVER see your friends!🤬🤬🤬"
+                },
+                "content": {
+                    "label": "Remember when you started using the app 10+ years ago and you saw your friends children grow up. Not anymore. You see NOTHING from your friends. \n\nMy Best friend from middle school Mother died. I missed it all. Her illness, her hospitalization, her death, her funeral. I found out 6 months later. \n\nHorrible app now. It was wonderful until the Factcheckers and whatever AI tells it to put in my feed, destroyed it.",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 7"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T15:40:28-07:00"
+                },
+                "im:rating": {
+                    "label": "4"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838684974"
+                },
+                "title": {
+                    "label": "Jesus"
+                },
+                "content": {
+                    "label": "I’m facing judgement from Jesus Christ.  The Bible is the only truth.  Test the spirits and see if they are from God.",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 8"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T15:16:59-07:00"
+                },
+                "im:rating": {
+                    "label": "1"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838626188"
+                },
+                "title": {
+                    "label": "Nothing happens with any reports you make."
+                },
+                "content": {
+                    "label": "I reported with photographic evidence and which they have the chats of, someone attempting to extort money from me which is clearly against their guidelines and they regardless of that, continue to have her page up and instead blocked me from seeing her page as a “resolution”",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 9"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T15:14:10-07:00"
+                },
+                "im:rating": {
+                    "label": "1"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838618999"
+                },
+                "title": {
+                    "label": "Also ads"
+                },
+                "content": {
+                    "label": "0/10",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 10"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T15:03:11-07:00"
+                },
+                "im:rating": {
+                    "label": "1"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838590862"
+                },
+                "title": {
+                    "label": "Getting into Peoples personal pictures"
+                },
+                "content": {
+                    "label": "You got a silly pop-up that doesn’t want you to go nowhere until you click trying to get your camera roll. I had to turn the phone completely down to get out of that nonsense. Hopefully, the right person will get a hold of this and stop this silliness.",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 11"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T15:01:11-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838585743"
+                },
+                "title": {
+                    "label": "Good"
+                },
+                "content": {
+                    "label": "Good",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 12"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T14:58:58-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838580069"
+                },
+                "title": {
+                    "label": "😊😈"
+                },
+                "content": {
+                    "label": "✨😈",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 13"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T14:36:07-07:00"
+                },
+                "im:rating": {
+                    "label": "1"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838522217"
+                },
+                "title": {
+                    "label": "Urgent: Hacked and Disabled Meta Verified Account — @redacted"
+                },
+                "content": {
+                    "label": "I would like to report a serious flaw in the Meta Verified support system.\n\nMy Instagram account (@redacted), with an active $49.99 monthly Meta Verified subscription, was hacked. After completing the official recovery procedure, I discovered that my Instagram account had been disabled, followed by restrictions on my associated Facebook and Threads accounts.\n\nAlthough Facebook and Threads have been restored, Instagram remains disabled, with no option to appeal or request another identity verification.\n\nThe most concerning issue is that when Meta disables all associated accounts, paying subscribers lose access to the very support services they have paid for. They cannot contact a specialist, request a refund, or dispute the restrictions through their subscribed accounts.\n\nWhat is the purpose of paying $49.99 per month for extended support if it becomes inaccessible precisely when it is needed most?\n\nMeta should provide an independent support channel for verified subscribers whose accounts have been hacked or disabled, allowing them to contact specialists, verify their identity, and request refunds without requiring access to their restricted accounts.\n\nI request an urgent manual review of @redacted and a new identity verification procedure using my passport and video selfie.\n\nPlease address this systemic issue. Paying customers should not be left without support, account recovery options, or access to refund procedures simply because their accounts have been disabled.",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 14"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T14:34:27-07:00"
+                },
+                "im:rating": {
+                    "label": "2"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838517975"
+                },
+                "title": {
+                    "label": "Ads after reels"
+                },
+                "content": {
+                    "label": "These ads as soon as a reel only takes away from the reel itself. It’s made swiping through reels much less interesting",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 15"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T14:11:40-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838459062"
+                },
+                "title": {
+                    "label": "Yo FB is the business"
+                },
+                "content": {
+                    "label": "The OG of social media!",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 16"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T14:11:34-07:00"
+                },
+                "im:rating": {
+                    "label": "1"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838458800"
+                },
+                "title": {
+                    "label": "Banned"
+                },
+                "content": {
+                    "label": "I was banned for telling a guy to “hit me up” that’s bullying! The profile i had before was deleted forever because i said meth!! On a joke page",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 17"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T14:11:01-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838457342"
+                },
+                "title": {
+                    "label": "BJM"
+                },
+                "content": {
+                    "label": "I suppose after the truckload of top shelf 2011’s I purchased at Scottsdale Tactical and burning through my grandsons inheritance I should leave a review. Everybody atST always treats me well and take care of my requests. It’s a first class gun store and greatly appreciated. Cliff and the boys always take care of me and I enjoy shucking and jiving with them.  5 stars!!",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 18"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T14:08:40-07:00"
+                },
+                "im:rating": {
+                    "label": "1"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838451210"
+                },
+                "title": {
+                    "label": "Too many problems"
+                },
+                "content": {
+                    "label": "I’m having a lot of problems with Facebook and messenger and I can’t get through to anybody. I don’t know if I’ve been hacked or not. I don’t know what is saving to what anymore. And why do I have to pay to protect myself other things?",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 19"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T14:05:20-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838442524"
+                },
+                "title": {
+                    "label": "Many facets"
+                },
+                "content": {
+                    "label": "Facebook has become a super important app while traveling . Communication with family and friends… looking up places to go and eat .  Meeting groups. On and on .   Facebook and Messenger  is a world wide communication tool .",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 20"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T13:56:35-07:00"
+                },
+                "im:rating": {
+                    "label": "1"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838419523"
+                },
+                "title": {
+                    "label": "Facebook is crooked"
+                },
+                "content": {
+                    "label": "It’s a shame that you can get band for dumb reasons",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 21"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T13:55:10-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838415852"
+                },
+                "title": {
+                    "label": "Satisfecha con FB"
+                },
+                "content": {
+                    "label": "Esta plataforma me fascina. Estoy en contacto con mi gente más fácil.",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 22"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T13:42:48-07:00"
+                },
+                "im:rating": {
+                    "label": "1"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838382938"
+                },
+                "title": {
+                    "label": "Sick of all the ads!"
+                },
+                "content": {
+                    "label": "All the damn ads in my supposed “news feed” that shows four day old posts from the same three people out of my 300+ friends. The algorithm is atrocious!!!",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 23"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T13:26:35-07:00"
+                },
+                "im:rating": {
+                    "label": "1"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838339799"
+                },
+                "title": {
+                    "label": "Stop the fear mongering and hate!"
+                },
+                "content": {
+                    "label": "Too many violent and disturbing posts that continue to sow fear and hate in this country.",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 24"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T13:08:05-07:00"
+                },
+                "im:rating": {
+                    "label": "1"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838289317"
+                },
+                "title": {
+                    "label": "Lost two accounts due to wrongful accusations"
+                },
+                "content": {
+                    "label": "I found my account disabled this morning due to “sexualizing children” when I haven’t done anything like that! I’ve lost two accounts now due to wrongful accusations of violating community standards when I haven’t done anything to warrant my account to be flagged!",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 25"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T13:06:27-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838284881"
+                },
+                "title": {
+                    "label": "Chaplain RA"
+                },
+                "content": {
+                    "label": "Enjoy seeing other’s opinions, even ones I cannot comprehend how they can come up with their conclusions! But it helps me open my eyes and mind to the world around me!",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 26"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T13:05:14-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838281537"
+                },
+                "title": {
+                    "label": "Jelly Jar Journey"
+                },
+                "content": {
+                    "label": "A world without Facebook? lol",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 27"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T12:43:18-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838220039"
+                },
+                "title": {
+                    "label": "Thank you"
+                },
+                "content": {
+                    "label": "Thanks to you..",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 28"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T12:36:02-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838199281"
+                },
+                "title": {
+                    "label": "Awesome"
+                },
+                "content": {
+                    "label": "Need more pop up ads",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 29"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T12:18:55-07:00"
+                },
+                "im:rating": {
+                    "label": "1"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838149996"
+                },
+                "title": {
+                    "label": "Ads ads and more ads"
+                },
+                "content": {
+                    "label": "Homepage is full of back to back ads now. Nothing but lame reels I don’t want to see and ads for things I don’t need. Marketplace search doesn’t work, just shows irrelevant things from the next state over mixed with ebay listings. Doing everything to keep you annoyed and scrolling instead of fixing problems.",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 30"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T12:18:13-07:00"
+                },
+                "im:rating": {
+                    "label": "1"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838147991"
+                },
+                "title": {
+                    "label": "ADbook"
+                },
+                "content": {
+                    "label": "Zuckerberg and the stock holders ruined facebook",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 31"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T12:16:09-07:00"
+                },
+                "im:rating": {
+                    "label": "2"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838141902"
+                },
+                "title": {
+                    "label": "issues."
+                },
+                "content": {
+                    "label": "not getting reach and likes,unnecessary suggested post,full of cringe and violent stuff.it used to be a positive medium to escape from daily life.",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 32"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T12:08:47-07:00"
+                },
+                "im:rating": {
+                    "label": "1"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838120520"
+                },
+                "title": {
+                    "label": "Now with ai porn"
+                },
+                "content": {
+                    "label": "Facebook is now showing me and others i know hard ai porn from people i do not follow, when you report it and block it facebook says we found nothing wrong and gives me more of it, only show me people i am friends with and follow or start enforcing legal rules, im sure they are. Showing these same post and shorts to minors, maybe its time to get feds involved",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 33"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T11:57:29-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838086751"
+                },
+                "title": {
+                    "label": "I love Facebook"
+                },
+                "content": {
+                    "label": "It’s so fun and entertaining",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 34"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T11:41:09-07:00"
+                },
+                "im:rating": {
+                    "label": "2"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838037689"
+                },
+                "title": {
+                    "label": "FACBOOK’S SHAMEFUL PROFORMACE"
+                },
+                "content": {
+                    "label": "FB COULD BE A MAJOR ASSET TO AMERICA’S EDUCATION FOR MORAL INTEGRITY BUT INSTEAD THEY SELLOUT TO SCAMERS AND POLITICAL ANTAGONISTS!  May you reap what you sow Mr. Zuckerberg!",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 35"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T11:40:59-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838037177"
+                },
+                "title": {
+                    "label": "Hello all of you"
+                },
+                "content": {
+                    "label": "Nice",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 36"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T11:29:24-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14838002242"
+                },
+                "title": {
+                    "label": "Well Said:"
+                },
+                "content": {
+                    "label": "Thank you Facebook, you have indeed bring lost family members find their loved ones. And for this I am very thankful. Thank you.",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 37"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T11:24:18-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14837986543"
+                },
+                "title": {
+                    "label": "Facebook"
+                },
+                "content": {
+                    "label": "The Sunny Side Up Show",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 38"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T11:18:09-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14837967941"
+                },
+                "title": {
+                    "label": "Thanks for allowing us to share"
+                },
+                "content": {
+                    "label": "Sharing",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 39"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T11:09:24-07:00"
+                },
+                "im:rating": {
+                    "label": "1"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14837940551"
+                },
+                "title": {
+                    "label": "Pathetically manipulative app 🤬"
+                },
+                "content": {
+                    "label": "An app that crashes every time spam/scams are reported… seems to be protecting spam and scams 🙄🤬",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 40"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T11:07:32-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14837934704"
+                },
+                "title": {
+                    "label": "Passes the time"
+                },
+                "content": {
+                    "label": "The algorithm is finally dialed into some deeper thought stuff that I like.",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 41"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T11:05:40-07:00"
+                },
+                "im:rating": {
+                    "label": "1"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14837928814"
+                },
+                "title": {
+                    "label": "Review"
+                },
+                "content": {
+                    "label": "Your algorithms and censors absolutely suck",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 42"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T11:05:13-07:00"
+                },
+                "im:rating": {
+                    "label": "1"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14837927373"
+                },
+                "title": {
+                    "label": "Mad"
+                },
+                "content": {
+                    "label": "Controlling what I can and can not post and or sell on app.",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 43"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T10:39:41-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14837846674"
+                },
+                "title": {
+                    "label": "Useful"
+                },
+                "content": {
+                    "label": "Thanks",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 44"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T10:28:59-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14837812464"
+                },
+                "title": {
+                    "label": "Xichgan"
+                },
+                "content": {
+                    "label": "Xichigan cheats.   Although born in x I graduated from the Fisher College of Business.",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 45"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T10:25:47-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14837802243"
+                },
+                "title": {
+                    "label": "No"
+                },
+                "content": {
+                    "label": "No",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 46"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T10:14:23-07:00"
+                },
+                "im:rating": {
+                    "label": "1"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14837765375"
+                },
+                "title": {
+                    "label": "Disgusted with meta"
+                },
+                "content": {
+                    "label": "Facebook absolutely sucks as it’s controlling ! The worlds waiting for an alternative",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 47"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T09:55:17-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14837701956"
+                },
+                "title": {
+                    "label": "La mera mera"
+                },
+                "content": {
+                    "label": "Y si",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 48"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T09:48:17-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14837678794"
+                },
+                "title": {
+                    "label": "Một người bạn"
+                },
+                "content": {
+                    "label": "Mọi mặt tổng quát",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 49"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T09:46:42-07:00"
+                },
+                "im:rating": {
+                    "label": "5"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14837673491"
+                },
+                "title": {
+                    "label": "Why I Like Facebook"
+                },
+                "content": {
+                    "label": "It’s an outlet for me to find local news, get some comedy, obituaries, and find a bargain.",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            },
+            {
+                "author": {
+                    "uri": {
+                        "label": "https://itunes.apple.com/us/reviews/id0"
+                    },
+                    "name": {
+                        "label": "Reviewer 50"
+                    },
+                    "label": ""
+                },
+                "updated": {
+                    "label": "2026-11-26T09:45:19-07:00"
+                },
+                "im:rating": {
+                    "label": "4"
+                },
+                "im:version": {
+                    "label": "588.1"
+                },
+                "id": {
+                    "label": "14837668972"
+                },
+                "title": {
+                    "label": "GIF’s"
+                },
+                "content": {
+                    "label": "Been wondering why your gif section still hasn’t improved at all over the years??? Who ever the developer of that area is needs to make it easier for viewers to use! First of all,  putting random peoples GIF’s with names of themselves is ridiculous! It’s embarrassing to post something that has random names included or stupid wording not seeing it right away because of not getting to view the picture in a way that’s slightly magnified! Because the pictures are so tiny it’s hard to see what’s written on them using an iPhone! Another thing that bothers me is the amount of choices is so small that it seems that we have to keep sending the same ones especially on birthdays, it’s kinda stupid to only get to view a handful at a time, I know different wording will bring others up, but there should be a way that can bring at least 3 times more up and there needs to be a view bottom that increases in size to see what’s on it before choosing the one we want to send! Thankfully ai is 50 times better at making cards or whatever we want to make! \nI’m thankful facebook has increased its security for users, especially not letting hackers into our messaging! Overall I love facebook and connecting with family and friends!",
+                    "attributes": {
+                        "type": "text"
+                    }
+                },
+                "link": {
+                    "attributes": {
+                        "rel": "related",
+                        "href": "https://itunes.apple.com/us/review?id=284882215&type=Purple%20Software"
+                    }
+                },
+                "im:voteSum": {
+                    "label": "0"
+                },
+                "im:contentType": {
+                    "attributes": {
+                        "term": "Application",
+                        "label": "Application"
+                    }
+                },
+                "im:voteCount": {
+                    "label": "0"
+                }
+            }
+        ],
+        "updated": {
+            "label": "2026-11-30T13:57:15-07:00"
+        },
+        "rights": {
+            "label": "Copyright 2008 Apple Inc."
+        },
+        "title": {
+            "label": "iTunes Store: Customer Reviews"
+        },
+        "icon": {
+            "label": "http://itunes.apple.com/favicon.ico"
+        },
+        "link": [
+            {
+                "attributes": {
+                    "rel": "alternate",
+                    "type": "text/html",
+                    "href": "https://music.apple.com/WebObjects/MZStore.woa/wa/viewGrouping?cc=us&id=1"
+                }
+            },
+            {
+                "attributes": {
+                    "rel": "self",
+                    "href": "https://itunes.apple.com/us/rss/customerreviews/page=10/id=284882215/sortby=mostrecent/json"
+                }
+            },
+            {
+                "attributes": {
+                    "rel": "first",
+                    "href": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=284882215/sortby=mostrecent/xml?urlDesc=/customerreviews/page=10/id=284882215/sortby=mostrecent/json"
+                }
+            },
+            {
+                "attributes": {
+                    "rel": "last",
+                    "href": "https://itunes.apple.com/us/rss/customerreviews/page=10/id=284882215/sortby=mostrecent/xml?urlDesc=/customerreviews/page=10/id=284882215/sortby=mostrecent/json"
+                }
+            },
+            {
+                "attributes": {
+                    "rel": "previous",
+                    "href": "https://itunes.apple.com/us/rss/customerreviews/page=9/id=284882215/sortby=mostrecent/xml?urlDesc=/customerreviews/page=10/id=284882215/sortby=mostrecent/json"
+                }
+            },
+            {
+                "attributes": {
+                    "rel": "next",
+                    "href": "https://itunes.apple.com/us/rss/customerreviews/page=10/id=284882215/sortby=mostrecent/xml?urlDesc=/customerreviews/page=10/id=284882215/sortby=mostrecent/json"
+                }
+            }
+        ],
+        "id": {
+            "label": "https://itunes.apple.com/us/rss/customerreviews/page=10/id=284882215/sortby=mostrecent/json"
+        }
+    }
+}
