@@ -102,3 +102,47 @@ export type Summary = {
     reviews: Record<string, SummaryReview>;
     readiness: Readiness;
 };
+
+export type MessageStatus = 'pending' | 'done' | 'failed';
+
+export type ChatMessage = {
+    id: number;
+    role: 'user' | 'assistant';
+    status: MessageStatus;
+    content: string;
+    outcome: 'answered' | 'declined' | null;
+    decline_category: string | null;
+    decline_label: string | null;
+    cited_review_ids: number[];
+    created_at: string | null;
+};
+
+export type Conversation = {
+    uuid: string;
+    created_at: string | null;
+    pending: boolean;
+    messages: ChatMessage[];
+    reviews: Record<string, SummaryReview>;
+};
+
+export type UsageRow = {
+    purpose: string;
+    calls: number;
+    cost: number;
+};
+
+export type UsageDay = {
+    day: string;
+    calls: number;
+    cost: number;
+    by_purpose: Record<string, number>;
+};
+
+export type Usage = {
+    totals: { calls: number; cost: number };
+    by_purpose: UsageRow[];
+    by_day: UsageDay[];
+    questions: { count: number; average_cost: number | null };
+    today: { spent: number; cap: number };
+    days: number;
+};

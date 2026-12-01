@@ -10,13 +10,10 @@ use App\Enums\AiPurpose;
 use App\Enums\ThemeKind;
 use App\Enums\ThemesStatus;
 use App\Models\Ingestion;
-use App\Models\Review;
 use App\Models\Subject;
 use App\Models\Theme;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use RuntimeException;
 
 /**
  * Finds a subject's praise and pain-point themes with one Claude call over its normalized
@@ -31,7 +28,10 @@ class ThemeExtractor
 
     public const LABEL_LIMIT = 60;
 
-    public function __construct(private readonly AiClient $ai) {}
+    public function __construct(
+        private readonly AiClient $ai,
+        private readonly DailySpendCap $cap,
+    ) {}
 
     /**
      * A refresh that found no new or changed reviews keeps the themes the subject has.
@@ -46,19 +46,19 @@ class ThemeExtractor
     {
         $subject = $ingestion->subject;
 
-        /** @var Collection<int, Review> $reviews */
-        $reviews = $subject->reviews()
-            ->orderByDesc('published_at')
-            ->orderByDesc('id')
-            ->get(['id', 'subject_id', 'rating', 'title', 'body', 'published_at', 'metadata']);
+        $block = ReviewsBlock::forSubject($subject, $ingestion->id);
 
-        if ($reviews->isEmpty()) {
+        if ($block->count() === 0) {
             return $this->finish($ingestion, ThemesStatus::Skipped);
         }
 
-        $ingestion->forceFill(['themes_status' => ThemesStatus::Running, 'themes_error' => null])->save();
+        if ($this->cap->reached()) {
+            $this->cap->logRefusal(AiPurpose::Themes, $subject->id);
 
-        $block = new ReviewsBlock($subject->id, $ingestion->id, $reviews);
+            return $this->finish($ingestion, ThemesStatus::Failed, DailySpendCap::MESSAGE);
+        }
+
+        $ingestion->forceFill(['themes_status' => ThemesStatus::Running, 'themes_error' => null])->save();
 
         try {
             $result = $this->ai->send($this->request($subject, $ingestion, $block));
@@ -99,17 +99,7 @@ class ThemeExtractor
 
     public function request(Subject $subject, Ingestion $ingestion, ReviewsBlock $block): AiRequest
     {
-        [$template, $version] = self::prompt();
-
-        /** @var array<string, string> $storefronts */
-        $storefronts = config('reviews.app_store.storefronts');
-
-        $system = strtr($template, [
-            '{kind}' => $subject->kind->value,
-            '{subject_name}' => $subject->name,
-            '{provider_name}' => $subject->provider === 'app_store' ? 'Apple App Store' : $subject->provider,
-            '{locale_name}' => $storefronts[$subject->locale] ?? strtoupper($subject->locale),
-        ]);
+        [$system, $version] = Prompt::render(self::PROMPT_FILE, $subject);
 
         return new AiRequest(
             purpose: AiPurpose::Themes,
@@ -128,22 +118,6 @@ class ThemeExtractor
             subjectId: $subject->id,
             ingestionId: $ingestion->id,
         );
-    }
-
-    /**
-     * The prompt template and its version: file name plus the first 12 hex of its sha256.
-     *
-     * @return array{0: string, 1: string}
-     */
-    public static function prompt(): array
-    {
-        $contents = file_get_contents(resource_path('prompts/'.self::PROMPT_FILE));
-
-        if ($contents === false) {
-            throw new RuntimeException('Missing prompt '.self::PROMPT_FILE);
-        }
-
-        return [$contents, self::PROMPT_FILE.'@'.substr(hash('sha256', $contents), 0, 12)];
     }
 
     /**

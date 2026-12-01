@@ -5,7 +5,7 @@ import type { Summary, SummaryReview, Theme } from '@/types';
 
 const PAGE = 10;
 
-function Stars({ rating }: { rating: number }) {
+export function Stars({ rating }: { rating: number }) {
     return (
         <span
             aria-label={`${rating} out of 5 stars`}

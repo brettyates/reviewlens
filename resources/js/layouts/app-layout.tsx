@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import { home } from '@/routes';
+import { home, usage } from '@/routes';
 
 export default function AppLayout({
     children,
@@ -37,6 +37,19 @@ export default function AppLayout({
             >
                 {children}
             </main>
+            <footer
+                className={cn(
+                    'mx-auto w-full px-4 pb-8 text-sm text-zinc-500 md:px-6',
+                    width,
+                )}
+            >
+                <Link
+                    href={usage()}
+                    className="inline-flex min-h-11 items-center hover:underline"
+                >
+                    AI usage and costs
+                </Link>
+            </footer>
         </div>
     );
 }

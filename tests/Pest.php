@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\AiCallStatus;
+use App\Enums\AiPurpose;
 use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -105,6 +107,53 @@ function anthropicResponse(string $name, int $status = 200, string $requestId = 
     }
 
     return new Response($status, ['Content-Type' => 'application/json', 'request-id' => $requestId], $body);
+}
+
+/**
+ * A Messages API response whose text is the given structured output.
+ */
+function anthropicMessage(string $model, array $data, int $input = 0, int $cacheWrite = 0, int $cacheRead = 0, int $output = 0): Response
+{
+    return new Response(200, ['Content-Type' => 'application/json', 'request-id' => 'req_01Chat'], (string) json_encode([
+        'id' => 'msg_01Chat',
+        'type' => 'message',
+        'role' => 'assistant',
+        'model' => $model,
+        'content' => [['type' => 'text', 'text' => json_encode($data)]],
+        'stop_reason' => 'end_turn',
+        'stop_sequence' => null,
+        'stop_details' => null,
+        'usage' => [
+            'input_tokens' => $input,
+            'cache_creation_input_tokens' => $cacheWrite,
+            'cache_read_input_tokens' => $cacheRead,
+            'cache_creation' => ['ephemeral_5m_input_tokens' => $cacheWrite, 'ephemeral_1h_input_tokens' => 0],
+            'output_tokens' => $output,
+            'service_tier' => 'standard',
+        ],
+    ]));
+}
+
+/**
+ * The attributes of an ai_calls row, for seeding spend.
+ *
+ * @return array<string, mixed>
+ */
+function aiCallRow(string $cost = '0.100000', AiPurpose $purpose = AiPurpose::Answer, mixed $at = null, ?int $messageId = null): array
+{
+    return [
+        'purpose' => $purpose,
+        'model' => 'claude-sonnet-5-5',
+        'prompt_version' => 'analyst.md@000000000000',
+        'max_tokens' => 8000,
+        'request_messages' => ['system' => [['type' => 'text', 'text' => 'SECRET-PROMPT-TEXT']]],
+        'response_content' => ['text' => 'SECRET-RESPONSE-TEXT'],
+        'cost_usd' => $cost,
+        'latency_ms' => 10,
+        'status' => AiCallStatus::Ok,
+        'message_id' => $messageId,
+        'created_at' => $at ?? now(),
+    ];
 }
 
 /*

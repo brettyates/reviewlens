@@ -16,3 +16,7 @@ arch('AI code works from normalized reviews, never a provider’s raw shape')
 arch('the summary works from normalized reviews, never a provider’s raw shape')
     ->expect('App\Summary')
     ->not->toUse('App\Reviews\Providers');
+
+arch('the chat works from normalized reviews and never calls the SDK directly')
+    ->expect('App\\Chat')
+    ->not->toUse(['Anthropic', 'App\\Reviews\\Providers']);

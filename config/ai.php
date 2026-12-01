@@ -14,10 +14,11 @@ return [
 
     'timeout' => (float) env('ANTHROPIC_TIMEOUT', 170),
 
+    // Sonnet 5.5 for answers and themes (Brett, Phase 3); Haiku 5.5 for the scope check.
     'models' => [
-        'answer' => 'claude-opus-5-5',
+        'answer' => 'claude-sonnet-5-5',
         'scope_check' => 'claude-haiku-5-5',
-        'themes' => 'claude-opus-5-5',
+        'themes' => 'claude-sonnet-5-5',
     ],
 
     'themes' => [
@@ -25,9 +26,42 @@ return [
         'max_tokens' => 16000,
     ],
 
-    // Models that opt into server-side fallbacks (beta server-side-fallback-2026-07-01).
+    // The answer call. Thinking stays adaptive (Sonnet 5.5 rejects `disabled`); effort sets its depth.
+    'answer' => [
+        'effort' => 'medium',
+        'max_tokens' => 8000,
+        // Prior turns sent with each question (spec §5).
+        'history_turns' => 20,
+    ],
+
+    'scope_check' => [
+        'max_tokens' => 2048,
+        'history_turns' => 4,
+    ],
+
+    'question_max_chars' => 500,
+
+    /*
+    | The reviews block budget: 75K estimated tokens at ~2.8 bytes per token (210,000 bytes),
+    | newest reviews first, each review's title and body capped at review_max_chars.
+    */
+    'reviews_block_max_bytes' => 210_000,
+
+    'review_max_chars' => 2_000,
+
+    // Seconds the answer and scope calls may run in parallel child processes.
+    'parallel_timeout' => 500,
+
+    // Global AI spend per UTC day, from ai_calls.cost_usd. At or above it, new questions and
+    // theme extractions are refused without calling the API.
+    'daily_spend_cap_usd' => (float) env('AI_DAILY_SPEND_CAP_USD', 10),
+
+    // Models that opt into server-side fallbacks (beta server-side-fallback-2026-07-01). On
+    // Sonnet 5.5, "default" retries cyber and frontier_llm declines on Claude Sonnet 5.
+    // Haiku 5.5 has no server-side fallback.
     'fallbacks' => [
         'claude-opus-5-5' => 'default',
+        'claude-sonnet-5-5' => 'default',
     ],
 
     'rates_checked_on' => '2026-11-30',
@@ -39,6 +73,23 @@ return [
     | the prompt (input + cache read + cache write) exceeds `above_prompt_tokens`.
     */
     'rates' => [
+        // No long-context tier: the whole 1M window is billed at these rates.
+        'claude-sonnet-5-5' => [
+            'input' => 2.00,
+            'cache_write_5m' => 2.50,
+            'cache_write_1h' => 4.00,
+            'cache_read' => 0.10,
+            'output' => 10.00,
+        ],
+        // A server-side fallback from Sonnet 5.5 may be served by this model.
+        'claude-sonnet-5' => [
+            'input' => 2.00,
+            'cache_write_5m' => 2.50,
+            'cache_write_1h' => 4.00,
+            'cache_read' => 0.20,
+            'output' => 10.00,
+        ],
+        // Answers and themes before Phase 3; kept so earlier rows and tests can be costed.
         'claude-opus-5-5' => [
             'input' => 4.00,
             'cache_write_5m' => 5.00,
