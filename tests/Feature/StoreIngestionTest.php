@@ -28,7 +28,7 @@ it('looks the app up, saves it and queues an ingestion', function () {
     $subject = Subject::sole();
     $ingestion = Ingestion::sole();
 
-    $response->assertRedirect(route('ingestions.show', $ingestion));
+    $response->assertRedirect(route('subjects.show', $subject));
 
     expect($subject->provider)->toBe('app_store')
         ->and($subject->external_id)->toBe('284882215')
@@ -62,6 +62,33 @@ it('uses the picked storefront, else the one in the URL, else US', function (str
     'default US' => ['https://apps.apple.com/app/id284882215', '', 'us'],
 ]);
 
+it('ingests a bare app ID: US unless a storefront is picked', function (string $url, ?string $country, string $expected) {
+    Http::fake(['itunes.apple.com/lookup*' => appleResponse(appStoreFixture($expected === 'gb' ? 'lookup-gb' : 'lookup-us'))]);
+
+    $response = submitIngestion(['url' => $url, 'country' => $country]);
+
+    $subject = Subject::sole();
+    $response->assertRedirect(route('subjects.show', $subject));
+
+    expect($subject->external_id)->toBe('284882215')
+        ->and($subject->locale)->toBe($expected)
+        ->and(Ingestion::sole()->status)->toBe(IngestionStatus::Queued);
+    Http::assertSent(fn (Request $request) => $request->url() === "https://itunes.apple.com/lookup?id=284882215&country={$expected}");
+})->with([
+    'bare ID, no storefront' => ['284882215', null, 'us'],
+    'bare ID, storefront picked' => ['284882215', 'gb', 'gb'],
+    'id-prefixed, padded' => [' id284882215 ', '', 'us'],
+]);
+
+it('rejects input that is neither a link nor an app ID without calling Apple', function (string $url) {
+    Http::fake();
+
+    submitIngestion(['url' => $url])
+        ->assertSessionHasErrors(['url' => 'Paste an App Store link or app ID.']);
+
+    Http::assertNothingSent();
+})->with(['0', '12ab', 'facebook']);
+
 it('rejects an unknown app ID with a validation error and queues nothing', function () {
     Http::fake(['itunes.apple.com/lookup*' => appleResponse(appStoreFixture('lookup-empty'))]);
 
@@ -77,7 +104,7 @@ it('rejects a link from another host without calling Apple', function (string $u
     Http::fake();
 
     submitIngestion(['url' => $url])
-        ->assertSessionHasErrors(['url' => 'Paste an App Store app link.']);
+        ->assertSessionHasErrors(['url' => 'Paste an App Store link or app ID.']);
 
     expect(Subject::count())->toBe(0);
     Http::assertNothingSent();
@@ -107,7 +134,7 @@ it('shows an outage as a validation error rather than a crash', function () {
     Http::assertSentCount(3);
 });
 
-it('redirects a second submit to the ingestion already running', function () {
+it('redirects a second submit to the workbench, leaving the running ingestion alone', function () {
     Http::fake(['itunes.apple.com/lookup*' => appleResponse(appStoreFixture('lookup-us'))]);
     $url = 'https://apps.apple.com/us/app/facebook/id284882215';
 
@@ -115,24 +142,42 @@ it('redirects a second submit to the ingestion already running', function () {
     $first = Ingestion::sole();
     $first->update(['status' => IngestionStatus::Running]);
 
-    $this->travel(11)->minutes();
-    submitIngestion(['url' => $url])->assertRedirect(route('ingestions.show', $first));
+    submitIngestion(['url' => $url])->assertRedirect(route('subjects.show', $first->subject_id));
 
     expect(Ingestion::count())->toBe(1)
         ->and(Subject::count())->toBe(1);
     Queue::assertPushed(IngestReviews::class, 1);
+    Http::assertSentCount(1);
 });
 
-it('starts a new ingestion for a saved app once the last one finished', function () {
+// Phase 5 (Brett, round 3): a saved app opens like a History pick; only the workbench's
+// Refresh reviews re-ingests. This replaced "starts a new ingestion for a saved app once
+// the last one finished".
+it('opens a saved app without a lookup or a new ingestion, by link, ID or picked storefront', function (array $input) {
+    Http::fake(['itunes.apple.com/lookup*' => appleResponse(appStoreFixture('lookup-gb'))]);
+    $subject = Subject::factory()->create(['external_id' => '284882215', 'locale' => 'gb', 'name' => 'Saved name']);
+    Ingestion::factory()->for($subject)->succeeded()->create();
+
+    submitIngestion($input)->assertRedirect(route('subjects.show', $subject));
+
+    expect(Ingestion::count())->toBe(1)
+        ->and(Subject::count())->toBe(1)
+        ->and($subject->fresh()->name)->toBe('Saved name');
+    Http::assertNothingSent();
+    Queue::assertNothingPushed();
+})->with([
+    'link with storefront' => [['url' => 'https://apps.apple.com/gb/app/facebook/id284882215']],
+    'bare ID + storefront' => [['url' => '284882215', 'country' => 'gb']],
+    'picked storefront beats the link' => [['url' => 'https://apps.apple.com/us/app/facebook/id284882215', 'country' => 'gb']],
+]);
+
+it('treats the same app in another storefront as a new subject', function () {
     Http::fake(['itunes.apple.com/lookup*' => appleResponse(appStoreFixture('lookup-us'))]);
-    $url = 'https://apps.apple.com/us/app/facebook/id284882215';
+    Subject::factory()->create(['external_id' => '284882215', 'locale' => 'gb']);
 
-    submitIngestion(['url' => $url]);
-    Ingestion::sole()->update(['status' => IngestionStatus::Succeeded]);
+    submitIngestion(['url' => '284882215'])->assertRedirect();
 
-    $this->travel(11)->minutes();
-    submitIngestion(['url' => $url])->assertRedirect();
-
-    expect(Ingestion::count())->toBe(2)
-        ->and(Subject::count())->toBe(1);
+    expect(Subject::where('locale', 'us')->count())->toBe(1)
+        ->and(Ingestion::count())->toBe(1);
+    Queue::assertPushed(IngestReviews::class, 1);
 });

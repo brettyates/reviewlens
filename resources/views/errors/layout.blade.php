@@ -6,10 +6,11 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="robots" content="noindex">
         <title>@yield('title') · ReviewLens</title>
+        <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <style>
-            :root { color-scheme: light dark; --bg: #fafafa; --fg: #18181b; --muted: #52525b; --line: #e4e4e7; --card: #fff; }
-            @media (prefers-color-scheme: dark) { :root { --bg: #09090b; --fg: #f4f4f5; --muted: #a1a1aa; --line: #27272a; --card: #18181b; } }
+            :root { color-scheme: light dark; --bg: #f7f8fa; --fg: #0f172a; --muted: rgba(15, 23, 42, 0.66); --line: rgba(15, 23, 42, 0.08); --card: #fff; }
+            @media (prefers-color-scheme: dark) { :root { --bg: #0e1116; --fg: #e6eaf0; --muted: rgba(230, 234, 240, 0.66); --line: rgba(226, 232, 240, 0.07); --card: #151a21; } }
             * { box-sizing: border-box; }
             body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--fg); font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
             header { border-bottom: 1px solid var(--line); background: var(--card); }

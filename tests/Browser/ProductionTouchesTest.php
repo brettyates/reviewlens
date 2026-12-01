@@ -5,14 +5,15 @@ use App\Models\Review;
 use App\Models\Subject;
 use Illuminate\Support\Facades\Route;
 
-it('shows the Apple credit note on every page and the shorter note under the home form', function (string $viewport) {
+it('shows the Apple credit note on every page', function (string $viewport) {
     [$width, $height] = VIEWPORTS[$viewport];
 
     $page = visit('/')->resize($width, $height);
 
+    // Phase 5 removed the shorter note under the home form: the footer note covers it.
     $page->assertNoSmoke()
-        ->assertVisible('[data-testid="home-note"]')
-        ->assertSeeIn('[data-testid="home-note"]', 'never used to train AI models')
+        ->assertMissing('[data-testid="home-note"]')
+        ->assertSeeIn('[data-testid="site-note"]', 'not used to train AI models')
         ->assertSeeIn('[data-testid="site-note"]', 'Reviews come from Apple’s public App Store feed')
         ->assertSeeIn('[data-testid="site-note"]', 'App Store is a trademark of Apple Inc.');
 
@@ -23,7 +24,7 @@ it('shows the Apple credit note on every page and the shorter note under the hom
     assertNoHorizontalOverflow($usage);
 })->with(array_keys(VIEWPORTS));
 
-it('links the subject and ingestion pages to the app’s App Store page', function (string $viewport) {
+it('links the workbench, and old progress links to it, to the app’s App Store page', function (string $viewport) {
     [$width, $height] = VIEWPORTS[$viewport];
 
     $subject = Subject::factory()->create([
@@ -35,7 +36,7 @@ it('links the subject and ingestion pages to the app’s App Store page', functi
     $ingestion = Ingestion::factory()->for($subject)->succeeded(3)->create();
     $href = 'https://apps.apple.com/gb/app/id284882215';
 
-    $page = visit(route('subjects.show', $subject, false))->resize($width, $height);
+    $page = visit(route('subjects.show', $subject, false))->resize($width, $height)->refresh();
 
     $page->assertNoSmoke()
         ->assertSeeIn('[data-testid="store-link"]', 'View on the App Store')
@@ -46,7 +47,9 @@ it('links the subject and ingestion pages to the app’s App Store page', functi
     assertNoHorizontalOverflow($page);
     $page->screenshot(filename: "subject-store-link-{$viewport}");
 
-    $progress = visit(route('ingestions.show', $ingestion, false))->resize($width, $height);
+    // The progress page is gone; its old URL redirects to the workbench.
+    // Refresh after resizing so the charts lay out at the new width (as in ChatTest).
+    $progress = visit(route('ingestions.show', $ingestion, false))->resize($width, $height)->refresh();
     $progress->assertNoSmoke()->assertAttribute('[data-testid="store-link"]', 'href', $href);
     assertNoHorizontalOverflow($progress);
 })->with(array_keys(VIEWPORTS));
@@ -84,7 +87,7 @@ it('shows the static 500 page without the app bundle', function (string $viewpor
 it('enforces the CSP: an inline script without the nonce never runs', function () {
     $page = visit('/');
 
-    $page->assertNoSmoke()->assertSee('Saved apps');
+    $page->assertNoSmoke()->assertVisible('#url');
 
     $ran = $page->script(<<<'JS'
         () => {

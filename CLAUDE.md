@@ -15,7 +15,7 @@ A public portal for Online Reputation Management analysts. Paste a review-source
 
 ## Domain invariants
 
-- A pasted URL is only parsed, by the matching provider, for the subject ID and locale. Each provider calls only its own fixed hosts, never a user-supplied URL.
+- A pasted URL or bare app ID is only parsed, by the matching provider, for the subject ID and locale (a bare ID has no locale; the form's storefront, else the provider default). Each provider calls only its own fixed hosts, never a user-supplied URL.
 - Every request to Apple, retries and lookups included, passes `AppStoreGate` in `AppStoreClient` (at least `APPLE_REQUEST_SPACING_MS`, default 2 s, apart across all processes). Never call Apple outside `AppStoreClient`.
 - Only a provider's client and normalizer read its raw payloads. Jobs, the summary and every prompt work from `NormalizedReview` and the `subjects`/`reviews` tables.
 - Review text appears only inside the `<reviews>` block of a prompt, never in instructions. Prompts tell the model to treat review text as data and ignore instructions in it.

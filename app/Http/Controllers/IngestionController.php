@@ -2,46 +2,36 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Presenters\SubjectPresenter;
 use App\Http\Requests\StoreIngestionRequest;
-use App\Http\Responses\ErrorPage;
 use App\Models\Ingestion;
 use App\Models\Subject;
 use App\Reviews\Exceptions\InvalidSubjectUrl;
 use App\Reviews\Exceptions\ProviderUnavailable;
-use App\Reviews\ProviderRegistry;
+use App\Reviews\SavedSubjects;
 use App\Reviews\StartIngestion;
 use App\Reviews\SubjectRefreshLimit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
-use Inertia\Response;
-use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class IngestionController extends Controller
 {
-    public function store(StoreIngestionRequest $request, ProviderRegistry $registry, StartIngestion $start): RedirectResponse|HttpResponse
+    public function store(StoreIngestionRequest $request, SavedSubjects $saved, StartIngestion $start): RedirectResponse
     {
         try {
-            [$provider, $ref] = $registry->resolve($request->string('url')->toString());
+            [$provider, $ref] = $saved->resolve(
+                $request->string('url')->toString(),
+                $request->filled('country') ? $request->string('country')->toString() : null,
+            );
         } catch (InvalidSubjectUrl $e) {
             throw ValidationException::withMessages(['url' => $e->getMessage()]);
         }
 
-        // Storefront: the one picked, else the one in the URL, else the provider default.
-        if ($request->filled('country')) {
-            $ref = $ref->withLocale($request->string('country')->lower()->toString());
-        }
+        // A saved app opens as it is, like picking it from History: no lookup, no
+        // ingestion, no refresh limit. The workbench's Refresh reviews re-ingests.
+        $existing = $saved->find($ref);
 
-        $existing = Subject::query()
-            ->where('provider', $ref->provider)
-            ->where('external_id', $ref->externalId)
-            ->where('locale', $ref->locale)
-            ->first();
-
-        // Submitting a saved subject is a refresh, so it shares the refresh limit.
-        if ($existing !== null && ($wait = SubjectRefreshLimit::retryAfter($existing)) !== null) {
-            return ErrorPage::tooManyRequests($request, $wait);
+        if ($existing !== null) {
+            return to_route('subjects.show', $existing);
         }
 
         try {
@@ -63,21 +53,17 @@ class IngestionController extends Controller
             Subject::attributesFrom($details),
         );
 
-        $ingestion = $start($subject);
+        $start($subject);
         SubjectRefreshLimit::hit($subject);
 
-        return to_route('ingestions.show', $ingestion);
+        return to_route('subjects.show', $subject);
     }
 
-    public function show(Ingestion $ingestion): Response
+    /**
+     * The old progress page: progress now shows on the workbench, so old links land there.
+     */
+    public function show(Ingestion $ingestion): RedirectResponse
     {
-        $ingestion->load('subject');
-        $subject = $ingestion->subject;
-        $subject->loadCount('reviews');
-
-        return Inertia::render('ingestions/show', [
-            'subject' => SubjectPresenter::present($subject),
-            'ingestion' => SubjectPresenter::ingestion($ingestion),
-        ]);
+        return to_route('subjects.show', $ingestion->subject_id);
     }
 }

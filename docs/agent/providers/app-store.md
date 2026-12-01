@@ -10,8 +10,11 @@ Code: `app/Reviews/Providers/AppStore/` (`AppStoreProvider`, `AppStoreUrl`, `App
     - `apps.apple.com/app/id{digits}`
     - legacy `itunes.apple.com/{cc}/app/.../id{digits}?mt=8`
 - It reads `id\d+` and an optional two-letter `{cc}` (case-insensitive), and ignores the query string, fragment and trailing slash.
+- It also accepts a bare app ID, `284882215` or `id284882215` (trimmed, case-insensitive, up to 15 digits, not all zeros). A bare ID has no storefront, so the form shows the storefront select (default US). Bare numeric IDs route to the App Store only; a second numeric-ID provider (Steam) would need a source choice in the form.
+- Anything else gets "Paste an App Store link or app ID."
+
 - It rejects lookalike hosts, user info (`user@host`), other schemes and URLs without an ID. It never fetches.
-- Storefront = the explicit country from the form, else the URL's `{cc}`, else `us`. Valid codes are the ~175 storefronts in config.
+- Storefront = the explicit country from the form, else the URL's `{cc}`, else `us`. The search bar sends a country only when its select is showing (a bare ID, or a link without `{cc}`). Valid codes are the ~175 storefronts in config.
 
 ## Reviews feed
 
@@ -35,12 +38,12 @@ Every request to Apple (feed pages, lookups and each retry) passes `AppStoreGate
 
 - State lives on the **database** cache store (`gate_cache_store`), shared by web and worker: a lock `app_store:gate` and the next free slot `app_store:gate:next_at` (epoch ms). Under the lock a caller reserves the next slot, then sleeps until it outside the lock, so callers queue in order.
 - Feed pages (queued job) wait as long as needed; `IngestReviews::$timeout` is 300 s to allow for it (still under `DB_QUEUE_RETRY_AFTER` 660).
-- A lookup runs inside a web request, so it waits at most `lookup_max_wait_seconds` (5). Past that it throws `ProviderUnavailable` with "The App Store is busy. Try again in a minute.", which the home form shows as a validation error, queuing nothing.
+- A lookup runs inside a web request, so it waits at most `lookup_max_wait_seconds` (5). Past that it throws `ProviderUnavailable` with "The App Store is busy. Try again in a minute.", which the search bar shows as a validation error, queuing nothing.
 - `0` turns the gate off; `phpunit.xml` does that so other tests never sleep. `tests/Feature/AppStoreGateTest.php` covers it.
 
 ## Subject URL
 
-`subjectUrl()` returns `https://apps.apple.com/{cc}/app/id{appId}`. The subject and ingestion pages link to it ("View on the App Store"), which together with the footer note credits Apple.
+`subjectUrl()` returns `https://apps.apple.com/{cc}/app/id{appId}`. The workbench links to it ("View on the App Store"), which together with the footer note credits Apple.
 
 ## Lookup (subject details)
 

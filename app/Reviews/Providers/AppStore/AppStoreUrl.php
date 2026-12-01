@@ -5,12 +5,15 @@ namespace App\Reviews\Providers\AppStore;
 use App\Reviews\Exceptions\InvalidSubjectUrl;
 
 /**
- * Reads the app ID and optional storefront from a pasted App Store link. Never fetches it:
- * the client builds its own requests to Apple's fixed host from the ID alone.
+ * Reads the app ID and optional storefront from a pasted App Store link, or a bare app ID
+ * (`284882215` or `id284882215`, which has no storefront). Never fetches it: the client
+ * builds its own requests to Apple's fixed host from the ID alone.
  */
 final readonly class AppStoreUrl
 {
     private const HOSTS = ['apps.apple.com', 'itunes.apple.com'];
+
+    private const BARE_ID = '/^(?:id)?(\d{1,15})$/i';
 
     private function __construct(
         public string $appId,
@@ -18,11 +21,12 @@ final readonly class AppStoreUrl
     ) {}
 
     /**
-     * Whether the URL is on an App Store host, over http(s), without user info or a port.
+     * Whether the input is a bare app ID, or a URL on an App Store host, over http(s),
+     * without user info or a port.
      */
     public static function matches(string $url): bool
     {
-        return self::path($url) !== null;
+        return self::bareId($url) !== null || self::path($url) !== null;
     }
 
     /**
@@ -32,10 +36,16 @@ final readonly class AppStoreUrl
      */
     public static function parse(string $url, array $storefronts): self
     {
+        $bareId = self::bareId($url);
+
+        if ($bareId !== null) {
+            return new self($bareId, null);
+        }
+
         $path = self::path($url);
 
         if ($path === null) {
-            throw new InvalidSubjectUrl('Paste an App Store app link.');
+            throw new InvalidSubjectUrl('Paste an App Store link or app ID.');
         }
 
         $segments = array_values(array_filter(explode('/', $path), fn (string $s) => $s !== ''));
@@ -59,6 +69,20 @@ final readonly class AppStoreUrl
         }
 
         return new self($appId, $storefront);
+    }
+
+    /**
+     * The app ID when the input is a bare, non-zero ID (optionally `id`-prefixed), else null.
+     */
+    private static function bareId(string $input): ?string
+    {
+        if (preg_match(self::BARE_ID, trim($input), $m) !== 1) {
+            return null;
+        }
+
+        $id = ltrim($m[1], '0');
+
+        return $id === '' ? null : $id;
     }
 
     /**

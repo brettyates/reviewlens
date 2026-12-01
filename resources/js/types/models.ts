@@ -34,6 +34,7 @@ export type Ingestion = {
     id: number;
     status: IngestionStatus;
     pages_fetched: number;
+    max_pages: number;
     reviews_seen: number;
     reviews_new: number;
     reviews_duplicate: number;

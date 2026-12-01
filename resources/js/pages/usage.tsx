@@ -1,7 +1,7 @@
-import { Head, Link } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
+import { Head } from '@inertiajs/react';
+import type { ReactNode } from 'react';
+import LensShell from '@/layouts/lens-shell';
 import { formatNumber } from '@/lib/format';
-import { home } from '@/routes';
 import type { Usage } from '@/types';
 
 const PURPOSES: Record<string, string> = {
@@ -21,10 +21,8 @@ function calls(count: number): string {
 
 function Stat({ label, value }: { label: string; value: string }) {
     return (
-        <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-            <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                {label}
-            </div>
+        <div className="rounded-xl border border-border bg-card p-4">
+            <div className="text-sm text-muted-foreground">{label}</div>
             <div
                 className="mt-1 text-2xl font-semibold break-words tabular-nums"
                 data-testid={`stat-${label}`}
@@ -39,18 +37,12 @@ export default function UsagePage({ usage }: { usage: Usage }) {
     const purposes = usage.by_purpose.map((row) => row.purpose);
 
     return (
-        <AppLayout>
-            <Head title="AI usage" />
-            <Link
-                href={home()}
-                className="inline-flex min-h-11 items-center text-sm text-blue-700 hover:underline dark:text-blue-400"
-            >
-                ← All apps
-            </Link>
-            <h1 className="mt-2 text-xl font-semibold tracking-tight md:text-2xl">
-                AI usage
+        <>
+            <Head title="Admin: AI usage and costs" />
+            <h1 className="text-xl font-semibold tracking-tight md:text-2xl">
+                Admin: AI usage and costs
             </h1>
-            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+            <p className="mt-1 text-sm text-muted-foreground">
                 Every Claude request is logged with its tokens and cost. Totals
                 only; prompts and answers aren’t shown here.
             </p>
@@ -79,12 +71,12 @@ export default function UsagePage({ usage }: { usage: Usage }) {
                 {usage.by_purpose.map((row) => (
                     <li
                         key={row.purpose}
-                        className="rounded-xl border border-zinc-200 bg-white p-4 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+                        className="rounded-xl border border-border bg-card p-4 text-sm"
                     >
                         <div className="font-medium">
                             {PURPOSES[row.purpose] ?? row.purpose}
                         </div>
-                        <div className="mt-1 text-zinc-600 tabular-nums dark:text-zinc-400">
+                        <div className="mt-1 text-muted-foreground tabular-nums">
                             {calls(row.calls)} · {usd(row.cost)}
                         </div>
                     </li>
@@ -95,7 +87,7 @@ export default function UsagePage({ usage }: { usage: Usage }) {
                 By day (last {usage.days} days, UTC)
             </h2>
             {usage.by_day.length === 0 ? (
-                <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
+                <p className="mt-3 text-sm text-muted-foreground">
                     No Claude calls yet.
                 </p>
             ) : (
@@ -107,7 +99,7 @@ export default function UsagePage({ usage }: { usage: Usage }) {
                         {usage.by_day.map((day) => (
                             <li
                                 key={day.day}
-                                className="rounded-xl border border-zinc-200 bg-white p-4 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+                                className="rounded-xl border border-border bg-card p-4 text-sm"
                             >
                                 <div className="flex justify-between gap-2 font-medium">
                                     <span>{day.day}</span>
@@ -115,7 +107,7 @@ export default function UsagePage({ usage }: { usage: Usage }) {
                                         {usd(day.cost)}
                                     </span>
                                 </div>
-                                <div className="mt-1 text-zinc-600 dark:text-zinc-400">
+                                <div className="mt-1 text-muted-foreground">
                                     {calls(day.calls)}
                                 </div>
                                 <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
@@ -124,7 +116,7 @@ export default function UsagePage({ usage }: { usage: Usage }) {
                                             key={purpose}
                                             className="flex justify-between gap-2"
                                         >
-                                            <dt className="text-zinc-500">
+                                            <dt className="text-muted-foreground">
                                                 {PURPOSES[purpose] ?? purpose}
                                             </dt>
                                             <dd className="tabular-nums">
@@ -143,8 +135,8 @@ export default function UsagePage({ usage }: { usage: Usage }) {
                         className="mt-3 hidden w-full text-left text-sm md:table"
                         data-testid="by-day-table"
                     >
-                        <thead className="text-zinc-600 dark:text-zinc-400">
-                            <tr className="border-b border-zinc-200 dark:border-zinc-800">
+                        <thead className="text-muted-foreground">
+                            <tr className="border-b border-border">
                                 <th className="py-2 pr-3 font-medium">Day</th>
                                 <th className="py-2 pr-3 font-medium">Calls</th>
                                 {purposes.map((purpose) => (
@@ -162,7 +154,7 @@ export default function UsagePage({ usage }: { usage: Usage }) {
                             {usage.by_day.map((day) => (
                                 <tr
                                     key={day.day}
-                                    className="border-b border-zinc-100 dark:border-zinc-900"
+                                    className="border-b border-line-soft"
                                 >
                                     <td className="py-2 pr-3">{day.day}</td>
                                     <td className="py-2 pr-3">
@@ -182,6 +174,8 @@ export default function UsagePage({ usage }: { usage: Usage }) {
                     </table>
                 </>
             )}
-        </AppLayout>
+        </>
     );
 }
+
+UsagePage.layout = (page: ReactNode) => <LensShell>{page}</LensShell>;

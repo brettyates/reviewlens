@@ -27,7 +27,7 @@ class StoreIngestionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'url.required' => 'Paste an App Store app link.',
+            'url.required' => 'Paste an App Store link or app ID.',
             'country.in' => 'Pick a storefront from the list.',
         ];
     }

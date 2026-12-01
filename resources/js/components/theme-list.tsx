@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Indeterminate } from '@/components/analysis-progress';
 import { formatDate, formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Summary, SummaryReview, Theme } from '@/types';
@@ -12,19 +13,17 @@ export function Stars({ rating }: { rating: number }) {
             className="text-amber-500"
         >
             {'★'.repeat(rating)}
-            <span className="text-zinc-300 dark:text-zinc-700">
-                {'★'.repeat(5 - rating)}
-            </span>
+            <span className="text-foreground/20">{'★'.repeat(5 - rating)}</span>
         </span>
     );
 }
 
 function ReviewItem({ review }: { review: SummaryReview }) {
     return (
-        <li className="rounded-lg border border-zinc-200 p-3 text-sm dark:border-zinc-800">
+        <li className="rounded-lg border border-border p-3 text-sm">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <Stars rating={review.rating} />
-                <span className="text-xs text-zinc-500">
+                <span className="text-xs text-muted-foreground">
                     {formatDate(review.published_at)}
                     {review.version !== null && ` · v${review.version}`}
                 </span>
@@ -32,7 +31,7 @@ function ReviewItem({ review }: { review: SummaryReview }) {
             {review.title !== null && review.title !== '' && (
                 <p className="mt-1 font-medium break-words">{review.title}</p>
             )}
-            <p className="mt-1 break-words whitespace-pre-line text-zinc-700 dark:text-zinc-300">
+            <p className="mt-1 break-words whitespace-pre-line text-foreground/80">
                 {review.body}
             </p>
         </li>
@@ -56,25 +55,25 @@ function ThemeItem({
     return (
         <li
             data-testid="theme"
-            className="rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
+            className="rounded-xl border border-border bg-card"
         >
             <button
                 type="button"
                 aria-expanded={open}
                 aria-controls={panelId}
                 onClick={() => setOpen(!open)}
-                className="flex min-h-11 w-full items-start gap-3 rounded-xl p-3 text-left hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-blue-600/40 focus-visible:outline-none dark:hover:bg-zinc-800/50"
+                className="flex min-h-11 w-full items-start gap-3 rounded-xl p-3 text-left hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
                 <span className="min-w-0 flex-1">
                     <span className="block font-medium break-words">
                         {theme.label}
                     </span>
-                    <span className="mt-0.5 block text-sm break-words text-zinc-600 dark:text-zinc-400">
+                    <span className="mt-0.5 block text-sm break-words text-muted-foreground">
                         {theme.summary}
                     </span>
                 </span>
                 <span
-                    className="shrink-0 rounded-full bg-zinc-100 px-2 py-0.5 text-sm font-medium tabular-nums dark:bg-zinc-800"
+                    className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-sm font-medium tabular-nums"
                     aria-label={`${theme.review_count} reviews`}
                 >
                     {formatNumber(theme.review_count)}
@@ -94,7 +93,7 @@ function ThemeItem({
                         <button
                             type="button"
                             onClick={() => setShown(shown + PAGE)}
-                            className="mt-2 inline-flex min-h-11 items-center text-sm text-blue-700 hover:underline dark:text-blue-400"
+                            className="mt-2 inline-flex min-h-11 items-center text-sm text-link hover:underline"
                         >
                             Show more ({formatNumber(items.length - shown)}{' '}
                             left)
@@ -124,13 +123,13 @@ function ThemeGroup({
                     'text-sm font-semibold',
                     tone === 'praise'
                         ? 'text-emerald-700 dark:text-emerald-400'
-                        : 'text-red-700 dark:text-red-400',
+                        : 'text-destructive',
                 )}
             >
                 {title}
             </h3>
             {themes.length === 0 ? (
-                <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+                <p className="mt-2 text-sm text-muted-foreground">
                     None stood out.
                 </p>
             ) : (
@@ -148,6 +147,32 @@ function ThemeGroup({
     );
 }
 
+/** Placeholder theme cards while the summary is generated; still with reduced motion. */
+function ThemeSkeletons() {
+    return (
+        <div
+            aria-hidden="true"
+            className="mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2"
+        >
+            {[0, 1].map((group) => (
+                <div key={group} className="flex min-w-0 flex-col gap-2">
+                    <div className="h-4 w-24 animate-pulse rounded bg-muted motion-reduce:animate-none" />
+                    {[0, 1, 2].map((card) => (
+                        <div
+                            key={card}
+                            data-testid="theme-skeleton"
+                            className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3"
+                        >
+                            <div className="h-4 w-2/3 animate-pulse rounded bg-muted motion-reduce:animate-none" />
+                            <div className="h-3 w-full animate-pulse rounded bg-muted motion-reduce:animate-none" />
+                        </div>
+                    ))}
+                </div>
+            ))}
+        </div>
+    );
+}
+
 export default function ThemeList({ summary }: { summary: Summary }) {
     const active =
         summary.themes_status === 'pending' ||
@@ -161,21 +186,28 @@ export default function ThemeList({ summary }: { summary: Summary }) {
                 Themes
             </h2>
 
+            {/* Themes generate after the reviews are in, while the rest of the page is
+                already usable: the progress shows here, not in the overlay card. */}
             {active && (
-                <p
+                <div
                     role="status"
-                    className="mt-2 text-sm text-zinc-600 dark:text-zinc-400"
+                    aria-live="polite"
+                    data-testid="themes-progress"
+                    className="mt-2 flex flex-col gap-2"
                 >
-                    Extracting themes with Claude…
-                    {summary.themes.length > 0 &&
-                        ' Showing the previous themes until then.'}
-                </p>
+                    <p className="text-sm text-muted-foreground">
+                        Generating themes…
+                        {summary.themes.length > 0 &&
+                            ' Showing the previous themes until then.'}
+                    </p>
+                    <Indeterminate label="Generating themes" />
+                </div>
             )}
 
             {summary.themes_status === 'failed' && (
                 <div
                     role="alert"
-                    className="mt-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm break-words text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200"
+                    className="mt-2 rounded-xl border border-destructive/30 bg-destructive-soft p-3 text-sm break-words text-destructive"
                 >
                     Theme extraction failed
                     {summary.themes_error !== null &&
@@ -185,10 +217,12 @@ export default function ThemeList({ summary }: { summary: Summary }) {
                 </div>
             )}
 
-            {summary.themes.length === 0 ? (
+            {summary.themes.length === 0 && active ? (
+                <ThemeSkeletons />
+            ) : summary.themes.length === 0 ? (
                 !active &&
                 summary.themes_status !== 'failed' && (
-                    <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+                    <p className="mt-2 text-sm text-muted-foreground">
                         No themes yet.
                     </p>
                 )

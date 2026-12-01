@@ -34,9 +34,9 @@ class RefreshSubjectController extends Controller
             $subject->update(Subject::attributesFrom($details));
         }
 
-        $ingestion = $start($subject);
+        $start($subject);
         SubjectRefreshLimit::hit($subject);
 
-        return to_route('ingestions.show', $ingestion);
+        return to_route('subjects.show', $subject);
     }
 }

@@ -13,6 +13,24 @@ use App\Reviews\ProviderRegistry;
 class SubjectPresenter
 {
     /**
+     * Saved subjects site-wide, newest first: the History list.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function history(int $limit = 50): array
+    {
+        return array_values(Subject::query()
+            ->withCount('reviews')
+            ->with('latestIngestion')
+            ->latest('updated_at')
+            ->latest('id')
+            ->limit($limit)
+            ->get()
+            ->map(fn (Subject $subject) => self::present($subject))
+            ->all());
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public static function present(Subject $subject): array
@@ -52,6 +70,8 @@ class SubjectPresenter
             'id' => $ingestion->id,
             'status' => $ingestion->status->value,
             'pages_fetched' => $ingestion->pages_fetched,
+            // The provider's page cap, for a determinate progress bar.
+            'max_pages' => app(ProviderRegistry::class)->get($ingestion->subject->provider)->maxPages(),
             'reviews_seen' => $ingestion->reviews_seen,
             'reviews_new' => $ingestion->reviews_new,
             'reviews_duplicate' => $ingestion->reviews_duplicate,

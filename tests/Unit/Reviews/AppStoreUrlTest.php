@@ -29,12 +29,20 @@ it('reads the app ID and storefront from valid App Store links', function (strin
     'no scheme' => ['apps.apple.com/us/app/facebook/id284882215', '284882215', 'us'],
     'surrounding whitespace' => ["  https://apps.apple.com/us/app/facebook/id284882215\n", '284882215', 'us'],
     'unknown storefront is ignored' => ['https://apps.apple.com/zz/app/facebook/id284882215', '284882215', null],
+    'bare app ID' => ['284882215', '284882215', null],
+    'bare id-prefixed app ID, padded' => [' id284882215 ', '284882215', null],
+    'bare uppercase ID prefix' => ['ID284882215', '284882215', null],
+    'bare ID with leading zeros' => ['000284882215', '284882215', null],
 ]);
+
+it('recognises a bare app ID as App Store input', function (string $input) {
+    expect(AppStoreUrl::matches($input))->toBeTrue();
+})->with(['284882215', ' id284882215 ', '1']);
 
 it('rejects links that are not App Store app links', function (string $url) {
     expect(AppStoreUrl::matches($url))->toBeFalse();
     expect(fn () => AppStoreUrl::parse($url, storefronts()))
-        ->toThrow(InvalidSubjectUrl::class, 'Paste an App Store app link.');
+        ->toThrow(InvalidSubjectUrl::class, 'Paste an App Store link or app ID.');
 
     Http::assertNothingSent();
 })->with([
@@ -50,6 +58,12 @@ it('rejects links that are not App Store app links', function (string $url) {
     'other host' => ['https://example.com/us/app/facebook/id284882215'],
     'backslash trick' => ['https://apps.apple.com\\@evil.example/id284882215'],
     'empty' => [''],
+    'zero is no app ID' => ['0'],
+    'all zeros' => ['id000'],
+    'digits and letters' => ['12ab'],
+    'too many digits' => ['1234567890123456'],
+    'two IDs' => ['284882215 284882216'],
+    'negative' => ['-284882215'],
 ]);
 
 it('rejects App Store links without an app ID', function (string $url) {
