@@ -9,7 +9,7 @@ export default function StoreLink({ subject }: { subject: Subject }) {
             href={subject.store_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center text-sm text-blue-700 hover:underline dark:text-blue-400"
+            className="inline-flex min-h-11 items-center text-sm text-link hover:underline"
             data-testid="store-link"
         >
             View on the App Store

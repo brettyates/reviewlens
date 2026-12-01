@@ -87,7 +87,7 @@ function inline(
                         data-testid="citation"
                         onClick={() => onCite(id)}
                         aria-label={`Open review R${id}`}
-                        className="mx-0.5 inline-flex min-h-7 min-w-11 items-center justify-center rounded-md bg-blue-50 px-1.5 align-baseline text-xs font-medium text-blue-700 tabular-nums hover:bg-blue-100 focus-visible:ring-2 focus-visible:ring-blue-600/40 focus-visible:outline-none dark:bg-blue-950 dark:text-blue-300 dark:hover:bg-blue-900"
+                        className="mx-0.5 inline-flex min-h-7 min-w-11 items-center justify-center rounded-md bg-primary/10 px-1.5 align-baseline text-xs font-medium text-link tabular-nums hover:bg-primary/15 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
                     >
                         R{id}
                     </button>

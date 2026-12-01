@@ -2,14 +2,17 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
+/* Dark mode follows the `.dark` class on <html>, set before first paint by the inline
+   script in app.blade.php (stored choice, else the OS) and by the theme toggle. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+        'Raleway', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
 @theme inline {
@@ -45,6 +48,12 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
+    --color-destructive-soft: var(--destructive-soft);
+    --color-line-soft: var(--line-soft);
+    --color-panel: var(--panel);
+    --color-selected: var(--selected);
+    --color-link: var(--link);
+    --color-success: var(--success);
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);
@@ -54,76 +63,97 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+ * IndieBox "cool palette" (docs/specs/phase-5-flair-plan.md §2). Contrast-checked pairs
+ * (foreground/background, primary-foreground/primary) are plain hex so
+ * tests/Unit/PaletteContrastTest.php can read them.
+ */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
+    --background: #f7f8fa;
+    --foreground: #0f172a;
+    --card: #ffffff;
+    --card-foreground: #0f172a;
+    --popover: #ffffff;
+    --popover-foreground: #0f172a;
+    --primary: #5e6ad2;
+    --primary-foreground: #ffffff;
+    --secondary: #eef0f4;
+    --secondary-foreground: #0f172a;
+    --muted: #eef0f4;
+    --muted-foreground: rgba(15, 23, 42, 0.66);
+    --accent: rgba(15, 23, 42, 0.04);
+    --accent-foreground: #0f172a;
+    --destructive: #b8383c;
+    --destructive-soft: rgba(229, 72, 77, 0.06);
+    --border: rgba(15, 23, 42, 0.08);
+    --input: rgba(15, 23, 42, 0.08);
+    --line-soft: rgba(15, 23, 42, 0.05);
+    --panel: #f9fafb;
+    --selected: rgba(15, 23, 42, 0.06);
+    --ring: #5e6ad2;
+    /* Accent as text fails AA, so links use a derived shade (plan §7 Q6). */
+    --link: #4c58c0;
+    --success: #30a46c;
+    --chart-1: #5e6ad2;
+    --chart-2: #7a5ae0;
+    --chart-3: #30a46c;
+    --chart-4: #e5484d;
+    --chart-5: rgba(15, 23, 42, 0.46);
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --sidebar: #eef0f4;
+    --sidebar-foreground: #0f172a;
+    --sidebar-primary: #5e6ad2;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: rgba(15, 23, 42, 0.04);
+    --sidebar-accent-foreground: #0f172a;
+    --sidebar-border: rgba(15, 23, 42, 0.08);
+    --sidebar-ring: #5e6ad2;
 }
 
-/* Dark tokens follow the OS setting, like the dark: utilities (no .dark class is set). */
-@media (prefers-color-scheme: dark) {
-    :root {
-        --background: oklch(0.145 0 0);
-        --foreground: oklch(0.985 0 0);
-        --card: oklch(0.205 0 0);
-        --card-foreground: oklch(0.985 0 0);
-        --popover: oklch(0.205 0 0);
-        --popover-foreground: oklch(0.985 0 0);
-        --primary: oklch(0.922 0 0);
-        --primary-foreground: oklch(0.205 0 0);
-        --secondary: oklch(0.269 0 0);
-        --secondary-foreground: oklch(0.985 0 0);
-        --muted: oklch(0.269 0 0);
-        --muted-foreground: oklch(0.708 0 0);
-        --accent: oklch(0.269 0 0);
-        --accent-foreground: oklch(0.985 0 0);
-        --destructive: oklch(0.704 0.191 22.216);
-        --border: oklch(1 0 0 / 10%);
-        --input: oklch(1 0 0 / 15%);
-        --ring: oklch(0.556 0 0);
-        --chart-1: oklch(0.87 0 0);
-        --chart-2: oklch(0.556 0 0);
-        --chart-3: oklch(0.439 0 0);
-        --chart-4: oklch(0.371 0 0);
-        --chart-5: oklch(0.269 0 0);
-        --sidebar: oklch(0.205 0 0);
-        --sidebar-foreground: oklch(0.985 0 0);
-        --sidebar-primary: oklch(0.488 0.243 264.376);
-        --sidebar-primary-foreground: oklch(0.985 0 0);
-        --sidebar-accent: oklch(0.269 0 0);
-        --sidebar-accent-foreground: oklch(0.985 0 0);
-        --sidebar-border: oklch(1 0 0 / 10%);
-        --sidebar-ring: oklch(0.556 0 0);
-    }
+/* Dark tokens: the `.dark` class on <html> (see the dark variant above). */
+:root {
+    color-scheme: light;
+}
+
+:root.dark {
+    color-scheme: dark;
+    --background: #0e1116;
+    --foreground: #e6eaf0;
+    --card: #151a21;
+    --card-foreground: #e6eaf0;
+    --popover: #151a21;
+    --popover-foreground: #e6eaf0;
+    --primary: #5e6ad2;
+    --primary-foreground: #ffffff;
+    --secondary: #0a0d11;
+    --secondary-foreground: #e6eaf0;
+    --muted: #0a0d11;
+    --muted-foreground: rgba(230, 234, 240, 0.66);
+    --accent: rgba(226, 232, 240, 0.035);
+    --accent-foreground: #e6eaf0;
+    --destructive: #ff8a8e;
+    --destructive-soft: rgba(229, 72, 77, 0.1);
+    --border: rgba(226, 232, 240, 0.07);
+    --input: rgba(226, 232, 240, 0.07);
+    --line-soft: rgba(226, 232, 240, 0.04);
+    --panel: #11151b;
+    --selected: rgba(226, 232, 240, 0.06);
+    --ring: #5e6ad2;
+    --link: #8b93e6;
+    --success: #30a46c;
+    --chart-1: #5e6ad2;
+    --chart-2: #7a5ae0;
+    --chart-3: #30a46c;
+    --chart-4: #e5484d;
+    --chart-5: rgba(230, 234, 240, 0.42);
+    --sidebar: #0a0d11;
+    --sidebar-foreground: #e6eaf0;
+    --sidebar-primary: #5e6ad2;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: rgba(226, 232, 240, 0.035);
+    --sidebar-accent-foreground: #e6eaf0;
+    --sidebar-border: rgba(226, 232, 240, 0.07);
+    --sidebar-ring: #5e6ad2;
 }
 
 @layer base {
@@ -132,8 +162,31 @@
     }
     body {
         @apply bg-background text-foreground;
+        /* Raleway's default figures are old-style. The feature setting (unlike
+           font-variant-numeric) survives tabular-nums on descendants. */
+        font-variant-numeric: lining-nums;
+        font-feature-settings: 'lnum' 1;
     }
     html {
         @apply font-sans;
     }
+    /* Tailwind 4's preflight gives buttons the default cursor; restore the pointer. */
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
+/* Indeterminate progress: a bar segment sliding across its track. */
+@keyframes lens-indeterminate {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(250%);
+    }
+}
+
+@utility animate-indeterminate {
+    animation: lens-indeterminate 1.4s ease-in-out infinite;
 }

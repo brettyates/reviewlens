@@ -2,6 +2,7 @@
 
 namespace App\Http\Responses;
 
+use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
@@ -24,6 +25,13 @@ class ErrorPage
      */
     public static function response(Request $request, int $status, string $message, array $headers = []): Response
     {
+        // A 404 for an unknown route never ran the web middleware. Give it the asset
+        // version (so the next Inertia visit isn't a forced full reload) and the
+        // search bar's storefronts, as HandleInertiaRequests would.
+        $middleware = app(HandleInertiaRequests::class);
+        Inertia::version(fn () => $middleware->version($request));
+        Inertia::share('storefronts', fn () => HandleInertiaRequests::storefronts());
+
         $response = Inertia::render('error', [
             'status' => $status,
             'message' => $message,

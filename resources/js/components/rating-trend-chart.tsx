@@ -8,7 +8,7 @@ import {
 import type { Summary, TrendBucket } from '@/types';
 
 const config = {
-    average: { label: 'Average rating', color: 'var(--color-blue-600)' },
+    average: { label: 'Average rating', color: 'var(--chart-2)' },
 } satisfies ChartConfig;
 
 const bucketLabels: Record<TrendBucket, string> = {
@@ -52,7 +52,7 @@ export default function RatingTrendChart({
     return (
         <section
             aria-labelledby="trend-heading"
-            className="min-w-0 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
+            className="min-w-0 rounded-xl border border-border bg-card p-4"
         >
             <h2 id="trend-heading" className="font-semibold">
                 Average rating{' '}
@@ -61,7 +61,7 @@ export default function RatingTrendChart({
                 </span>
             </h2>
             {data.length === 0 ? (
-                <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
+                <p className="mt-3 text-sm text-muted-foreground">
                     No reviews yet.
                 </p>
             ) : (

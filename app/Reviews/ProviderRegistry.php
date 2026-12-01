@@ -40,7 +40,7 @@ class ProviderRegistry
             }
         }
 
-        throw new InvalidSubjectUrl('Paste an App Store app link.');
+        throw new InvalidSubjectUrl('Paste an App Store link or app ID.');
     }
 
     public function get(string $key): ReviewProvider

@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Presenters\SubjectPresenter;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -38,6 +40,24 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            // The search bar is on every page, so its storefront list is shared.
+            'storefronts' => fn () => self::storefronts(),
+            // Loaded only when the History sheet opens (a partial reload asking for it).
+            'history' => Inertia::optional(fn () => SubjectPresenter::history()),
         ];
+    }
+
+    /**
+     * @return list<array{code: string, name: string}>
+     */
+    public static function storefronts(): array
+    {
+        /** @var array<string, string> $storefronts */
+        $storefronts = config('reviews.app_store.storefronts');
+
+        return array_values(collect($storefronts)
+            ->map(fn (string $name, string $code) => ['code' => $code, 'name' => $name])
+            ->sortBy('name')
+            ->all());
     }
 }

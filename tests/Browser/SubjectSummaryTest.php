@@ -159,7 +159,7 @@ it('picks up extracted themes by polling', function () {
     $review = Review::factory()->count(20)->for($subject)->create()->first();
 
     $page = visit(route('subjects.show', $subject, false));
-    $page->assertSee('Extracting themes');
+    $page->assertSee('Generating themes');
 
     Theme::factory()->for($subject)->create(['label' => 'Freshly extracted', 'review_ids' => [$review->id], 'review_count' => 1]);
     $ingestion->update(['themes_status' => ThemesStatus::Succeeded]);

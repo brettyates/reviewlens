@@ -1,6 +1,6 @@
-import { Form, Head, Link, usePoll } from '@inertiajs/react';
+import { Form, Head, usePoll } from '@inertiajs/react';
 import { useEffect } from 'react';
-import IngestionController from '@/actions/App/Http/Controllers/IngestionController';
+import type { ReactNode } from 'react';
 import RefreshSubjectController from '@/actions/App/Http/Controllers/RefreshSubjectController';
 import ChatPanel from '@/components/chat-panel';
 import CoverageCard from '@/components/coverage-card';
@@ -11,8 +11,7 @@ import SubjectIcon from '@/components/subject-icon';
 import ThemeList from '@/components/theme-list';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import StoreLink from '@/components/store-link';
-import AppLayout from '@/layouts/app-layout';
-import { home } from '@/routes';
+import LensShell from '@/layouts/lens-shell';
 import type { Conversation, Ingestion, Subject, Summary } from '@/types';
 
 function SummaryPanel({
@@ -53,21 +52,31 @@ export default function ShowSubject({
     const extracting =
         summary.themes_status === 'pending' ||
         summary.themes_status === 'running';
-    const { start, stop } = usePoll(
-        2000,
-        { only: ['subject', 'ingestion', 'summary'] },
-        { autoStart: false },
-    );
+    // Progress polls every second while reviews are pulled (a page lands every few
+    // seconds), then every two while the summary is generated.
+    const only = { only: ['subject', 'ingestion', 'summary'] };
+    const fastPoll = usePoll(1000, only, { autoStart: false });
+    const slowPoll = usePoll(2000, only, { autoStart: false });
+    const { start: startFast, stop: stopFast } = fastPoll;
+    const { start: startSlow, stop: stopSlow } = slowPoll;
 
     useEffect(() => {
-        if (ingesting || extracting) {
-            start();
+        if (ingesting) {
+            stopSlow();
+            startFast();
+        } else if (extracting) {
+            stopFast();
+            startSlow();
         } else {
-            stop();
+            stopFast();
+            stopSlow();
         }
 
-        return stop;
-    }, [ingesting, extracting, start, stop]);
+        return () => {
+            stopFast();
+            stopSlow();
+        };
+    }, [ingesting, extracting, startFast, stopFast, startSlow, stopSlow]);
 
     // While an answer is pending, poll only the conversation.
     const answering = conversation?.pending ?? false;
@@ -90,23 +99,17 @@ export default function ShowSubject({
     }, [answering, startChat, stopChat]);
 
     return (
-        <AppLayout wide>
+        <>
             <Head title={subject.name} />
-            <Link
-                href={home()}
-                className="inline-flex min-h-11 items-center text-sm text-blue-700 hover:underline dark:text-blue-400"
-            >
-                ← All apps
-            </Link>
 
-            <header className="mt-2 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+            <header className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                 <div className="flex min-w-0 items-start gap-4">
                     <SubjectIcon subject={subject} size="lg" />
                     <div className="min-w-0 flex-1">
                         <h1 className="text-xl font-semibold tracking-tight break-words md:text-2xl">
                             {subject.name}
                         </h1>
-                        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                        <p className="text-sm text-muted-foreground">
                             {subject.developer !== null && (
                                 <>
                                     <span className="break-words">
@@ -124,14 +127,9 @@ export default function ShowSubject({
                     </div>
                 </div>
                 <div className="flex shrink-0 flex-col gap-2 md:items-end">
-                    {ingesting && ingestion !== null ? (
-                        <Link
-                            href={IngestionController.show(ingestion.id)}
-                            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-zinc-300 px-5 font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-                        >
-                            View ingestion progress
-                        </Link>
-                    ) : (
+                    {/* While reviews are pulled, the progress above the page stands in
+                        for the refresh button. */}
+                    {!ingesting && (
                         <Form
                             {...RefreshSubjectController.form(subject.id)}
                             className="flex"
@@ -140,7 +138,7 @@ export default function ShowSubject({
                                 <button
                                     type="submit"
                                     disabled={processing}
-                                    className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-blue-600 px-5 font-medium text-white hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-600/40 focus-visible:outline-none disabled:opacity-60 md:w-auto"
+                                    className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-primary px-5 font-medium text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-60 md:w-auto"
                                 >
                                     {processing
                                         ? 'Starting…'
@@ -186,6 +184,8 @@ export default function ShowSubject({
                     />
                 </TabsContent>
             </Tabs>
-        </AppLayout>
+        </>
     );
 }
+
+ShowSubject.layout = (page: ReactNode) => <LensShell>{page}</LensShell>;

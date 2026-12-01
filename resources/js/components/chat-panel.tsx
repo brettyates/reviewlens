@@ -27,11 +27,11 @@ function Pending({ reviewCount }: { reviewCount: number }) {
         <div
             data-testid="answer-pending"
             role="status"
-            className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-3 text-sm text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
+            className="flex items-center gap-3 rounded-xl border border-border bg-card p-3 text-sm text-muted-foreground"
         >
             <span
                 aria-hidden
-                className="size-4 shrink-0 animate-spin rounded-full border-2 border-zinc-300 border-t-blue-600"
+                className="size-4 shrink-0 animate-spin rounded-full border-2 border-border border-t-primary"
             />
             <span>
                 Reading {formatNumber(reviewCount)} reviews… usually 10–30
@@ -57,7 +57,7 @@ function Message({
             <li className="flex justify-end">
                 <p
                     data-testid="question"
-                    className="max-w-[85%] rounded-2xl rounded-br-sm bg-blue-600 px-3 py-2 text-sm break-words whitespace-pre-line text-white"
+                    className="max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-3 py-2 text-sm break-words whitespace-pre-line text-primary-foreground"
                 >
                     {message.content}
                 </p>
@@ -77,7 +77,7 @@ function Message({
         return (
             <li
                 data-testid="answer-failed"
-                className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm break-words text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200"
+                className="rounded-xl border border-destructive/30 bg-destructive-soft p-3 text-sm break-words text-destructive"
             >
                 {message.content}
             </li>
@@ -88,9 +88,9 @@ function Message({
         return (
             <li
                 data-testid="decline"
-                className="rounded-xl border border-dashed border-zinc-300 bg-zinc-100 p-3 text-sm text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
+                className="rounded-xl border border-dashed border-border bg-muted p-3 text-sm text-foreground/80"
             >
-                <span className="mb-1 inline-flex rounded-full bg-zinc-200 px-2 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                <span className="mb-1 inline-flex rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-foreground/80">
                     Outside these reviews
                     {message.decline_label !== null &&
                         ` · ${message.decline_label}`}
@@ -107,7 +107,7 @@ function Message({
     return (
         <li
             data-testid="answer"
-            className="rounded-xl border border-zinc-200 bg-white p-3 text-sm text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+            className="rounded-xl border border-border bg-card p-3 text-sm text-foreground"
         >
             <AnswerMarkdown
                 text={message.content}
@@ -186,7 +186,7 @@ export default function ChatPanel({
                 {conversation !== null && (
                     <Link
                         href={SubjectController.show(subject.id)}
-                        className="inline-flex min-h-11 items-center text-sm text-blue-700 hover:underline dark:text-blue-400"
+                        className="inline-flex min-h-11 items-center text-sm text-link hover:underline"
                     >
                         New conversation
                     </Link>
@@ -194,7 +194,7 @@ export default function ChatPanel({
             </div>
 
             {conversation === null && (
-                <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                <p className="text-sm text-muted-foreground">
                     Answers come only from the{' '}
                     {formatNumber(subject.review_count)} App Store reviews
                     ingested here ({subject.locale_name}), and cite them.
@@ -205,7 +205,7 @@ export default function ChatPanel({
 
             {saved.length > 0 && (
                 <details className="text-sm">
-                    <summary className="flex min-h-11 cursor-pointer items-center text-zinc-600 dark:text-zinc-400">
+                    <summary className="flex min-h-11 cursor-pointer items-center text-muted-foreground">
                         Your conversations ({saved.length})
                     </summary>
                     <ul className="mt-1 flex flex-col">
@@ -216,12 +216,12 @@ export default function ChatPanel({
                                         subject: subject.id,
                                         conversation: item.uuid,
                                     })}
-                                    className="flex min-h-11 flex-col justify-center rounded-lg px-2 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                                    className="flex min-h-11 flex-col justify-center rounded-lg px-2 hover:bg-accent"
                                 >
                                     <span className="line-clamp-1 break-all">
                                         {item.question}
                                     </span>
-                                    <span className="text-xs text-zinc-500">
+                                    <span className="text-xs text-muted-foreground">
                                         {formatDateTime(item.at)}
                                     </span>
                                 </Link>
@@ -251,7 +251,7 @@ export default function ChatPanel({
                 options={{ preserveScroll: true }}
                 onSuccess={() => setQuestion('')}
                 data-testid="ask-form"
-                className="sticky bottom-0 z-10 -mx-4 border-t border-zinc-200 bg-zinc-50/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:-mx-6 md:px-6 lg:mx-0 lg:px-0 lg:pb-1 dark:border-zinc-800 dark:bg-zinc-950/95"
+                className="sticky bottom-0 z-10 -mx-4 border-t border-border bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:-mx-6 md:px-6 lg:mx-0 lg:px-0 lg:pb-1"
             >
                 {({ processing, errors }) => (
                     <>
@@ -286,7 +286,7 @@ export default function ChatPanel({
                                 }
                                 aria-invalid={errors.question !== undefined}
                                 aria-describedby="question-help"
-                                className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base break-words focus-visible:ring-2 focus-visible:ring-blue-600/40 focus-visible:outline-none disabled:opacity-60 md:text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                                className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none rounded-lg border border-border bg-card px-3 py-2 text-base break-words focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-60 md:text-sm"
                             />
                             <button
                                 type="submit"
@@ -296,7 +296,7 @@ export default function ChatPanel({
                                     blocked ||
                                     question.trim() === ''
                                 }
-                                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg bg-blue-600 px-4 font-medium text-white hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-600/40 focus-visible:outline-none disabled:opacity-60"
+                                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg bg-primary px-4 font-medium text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-60"
                             >
                                 {processing ? 'Sending…' : 'Ask'}
                             </button>
@@ -306,7 +306,7 @@ export default function ChatPanel({
                             className="mt-1 flex min-h-5 justify-between gap-2 text-xs"
                         >
                             <span
-                                className="text-red-700 dark:text-red-400"
+                                className="text-destructive"
                                 role={
                                     errors.question !== undefined
                                         ? 'alert'
@@ -322,7 +322,7 @@ export default function ChatPanel({
                                 <span
                                     data-testid="char-count"
                                     className={cn(
-                                        'shrink-0 text-zinc-500 tabular-nums',
+                                        'shrink-0 text-muted-foreground tabular-nums',
                                         question.length >= questionMaxChars &&
                                             'text-amber-700 dark:text-amber-400',
                                     )}

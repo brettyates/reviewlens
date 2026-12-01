@@ -9,7 +9,7 @@ import { formatNumber } from '@/lib/format';
 import type { Summary } from '@/types';
 
 const config = {
-    count: { label: 'Reviews', color: 'var(--color-amber-500)' },
+    count: { label: 'Reviews', color: 'var(--chart-1)' },
 } satisfies ChartConfig;
 
 export default function RatingDistributionChart({
@@ -25,7 +25,7 @@ export default function RatingDistributionChart({
     return (
         <section
             aria-labelledby="distribution-heading"
-            className="min-w-0 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
+            className="min-w-0 rounded-xl border border-border bg-card p-4"
         >
             <h2 id="distribution-heading" className="font-semibold">
                 Star ratings

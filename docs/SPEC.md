@@ -29,7 +29,7 @@ Constraints from the brief: no user auth, self-funded, production-ready, about 5
 | Why the App Store    | It's public, has user-written text reviews with star ratings, and has a keyless JSON feed. G2, Capterra, Trustpilot, Yelp and Tripadvisor returned captchas or 403s to a plain request. Amazon and Google Maps put reviews behind sign-in. We don't evade bot protection.                                                                                                                                                                     |
 | Storefront           | One per ingestion. The user picks a country, defaulting to the storefront in the URL, or `us`.                                                                                                                                                                                                                                                                                                                                                |
 | Review normalization | Providers sit behind a `ReviewProvider` contract and a `ReviewNormalizer` that maps raw payloads to one `NormalizedReview` shape. Everything downstream (the job, the summary, themes, prompts) works only from normalized `subjects` and `reviews`. The App Store is the only provider shipped; a second one is not built speculatively.                                                                                                     |
-| Ingestion extras     | A refresh button (re-ingest, de-duplicate; changed reviews are updated in place), a list of saved apps on the home page, and queued ingestion with live progress. Submitting an already-saved app counts as a refresh. No CSV upload.                                                                                                                                                                                                         |
+| Ingestion extras     | A refresh button (re-ingest, de-duplicate; changed reviews are updated in place), a History modal of saved apps (opening one shows its saved workbench, no re-ingest), and queued ingestion with live progress on the workbench. Submitting an already-saved app opens it without re-ingesting (Phase 5; it used to count as a refresh). No CSV upload.                                                                                       |
 | Unknown app ID       | Checked with the lookup on submit. No match → a validation error ("App not found"); nothing is saved or queued.                                                                                                                                                                                                                                                                                                                               |
 | Summary              | Coverage stats, rating charts (distribution and rating over time), and AI themes (praise and pain points, each linked to reviews). The rating-over-time chart buckets by day, week or month depending on the span of review dates. Themes come from one Sonnet 5.5 call (effort `medium`, no prompt cache; moved from Opus 5.5 at Phase 3), replace the old set only on success, and are skipped on a refresh with no new or changed reviews. |
 | Chat                 | Answers cite reviews, and clicking a citation opens the review. Conversations are saved per app and survive a reload, with a shareable URL. No streaming and no suggested questions: the answer runs as a queued job on the `chat` queue and the page polls until it's done. Asking is allowed once a subject has at least one review.                                                                                                        |
@@ -116,7 +116,7 @@ Phase 1 checked each endpoint on 2026-11-30 and saved anonymised fixtures (autho
 - **Queue:** the `database` driver on Neon.
     - Laravel Cloud runs a worker: `queue:work --queue=chat,default`, so answers jump ahead of ingestion and themes jobs.
     - Locally, run `php artisan queue:work`, or `composer dev`, which the starter kit already wires up.
-- **Progress:** the ingestion page polls with Inertia's `usePoll` every 1 second while the status is `queued` or `running`.
+- **Progress:** the app page polls with Inertia's `usePoll` every 1 second while reviews are being pulled and every 2 seconds while themes generate. While the app is looked up and its reviews pulled, a progress card overlays the page below the search bar; once the reviews are in, theme progress shows under the Themes heading instead.
 - **Full context, not retrieval:** the whole review set goes into the cached prompt, up to a budget of 75K estimated tokens (bytes ÷ 2.8, i.e. 210,000 bytes), newest reviews first, each review capped at 2,000 characters. The block states how many reviews it includes out of the total (`<reviews total="N" included="M">`).
     - Analysts ask counting and trend questions ("how many mention crashes after 4.2?"), and those need every review. Chunked retrieval silently misses some.
     - Note this in the README as a deliberate tradeoff. Past the cap we'd switch to retrieval or a map-reduce pass.
@@ -181,21 +181,27 @@ A **subject** is the thing being reviewed: an app now, later a product, place or
 ## 4a. Responsive UI
 
 - **Mobile-first Tailwind.** Design at 375px wide, then add the `md` and `lg` layouts. No horizontal scrolling at any width from 320px up.
+- **Shell (every page, a persistent Inertia layout):**
+    - A search bar: one input for an App Store link or bare app ID, with Go on its right (one row at 375px). The storefront select appears under it only when the input names no storefront (a bare ID, or a link without `/{cc}/`), defaulting to US.
+    - First view: the app icon and "ReviewLens" centred above the bar, which sits in the vertical centre with a History button under it. The brand fades out as the bar docks (it just hides with reduced motion) and returns with the start view. Once a lookup starts it docks at the top (a padding transition, off with reduced motion). Docked, a back arrow at the content's left edge returns to the centred start view and clears the input. After a submit, Go stays disabled and History hidden until the input changes.
+    - Submitting an app that is already saved (same provider, subject ID and storefront) opens its saved workbench, like a History pick: no lookup, no ingestion, and neither rate limit is used. Only the workbench's Refresh reviews re-ingests.
+    - **History:** a centred modal listing saved apps (icon, name, storefront, review count, last ingested). Picking one opens its saved workbench without re-ingesting.
+    - **Progress:** while the app is looked up and its reviews pulled, a card (`role="status"`, `aria-live`) overlays the page just below the docked bar, centred: looking up the app, then pulling reviews (a determinate bar of pages fetched out of the provider's cap). It never shifts the content; the page behind it (not the bar, back arrow or theme toggle) blurs slightly, with no transition under reduced motion. As soon as the reviews are in, the card and blur go, so coverage, charts, reviews and chat are usable; if pulling fails, the error shows in the page flow under the bar instead. Theme generation shows its own progress directly under the Themes heading ("Generating themes…", an indeterminate bar and skeleton theme cards, `aria-live`), replaced by the themes when they're done, or by the theme failure message. The old `/ingestions/{id}` page redirects to the workbench.
+    - **Theme toggle** in the top-right corner: light or dark, remembered in `localStorage`, defaulting to the OS. An inline head script (with the CSP nonce) sets the `.dark` class before first paint; every colour, the charts and the brand icon follow it. The favicons and the static 500/503 pages follow the OS.
+    - Footer, centred: "Admin: AI usage and costs" and the Apple note.
 - **Workbench layout:**
     - At `lg` and above: summary on the left, chat on the right.
-    - Below `lg`: a sticky app header with two tabs, **Summary** and **Chat**. The chat input is pinned to the bottom and respects the safe-area inset.
+    - Below `lg`: two tabs under a sticky tab bar, **Summary** and **Chat**. The chat input is pinned to the bottom and respects the safe-area inset.
 - **Review panel:**
     - Desktop: a side sheet.
-    - Mobile: a bottom sheet (shadcn `Sheet`/`Drawer`, subject to the Phase 2 shadcn approval in §2).
+    - Mobile: a bottom sheet (shadcn `Sheet`).
 - **Charts:** use responsive containers. On small screens they drop dense axis labels, and tap tooltips replace hover.
 - **Touch and input:**
-    - Tap targets are at least 44×44px.
-    - Inputs use `inputmode`/`type="url"`.
-    - The home page's URL field and country select stack on small screens.
-- **Saved-apps list:** a table on desktop, cards on mobile.
+    - Tap targets are at least 44×44px, and buttons show the pointer cursor.
+    - The search input uses `inputmode="url"` (`type="text"`, since it also takes a bare ID).
 - **Checked by Pest browser tests** (Pest 4 with Playwright) at 375×812 and 1280×800 for:
-    - The home page
-    - The ingestion progress page
+    - The home page (centred bar, storefront select, History modal, theme toggle)
+    - Progress on the workbench
     - The app summary
     - The chat
     - Each test asserts no horizontal overflow (`scrollWidth <= clientWidth`) and that the main controls are visible, and saves screenshots to `tests/Browser/Screenshots/` (gitignored; regenerated each run).
@@ -249,10 +255,10 @@ A **subject** is the thing being reviewed: an app now, later a product, place or
 ## 6. Abuse protection
 
 - **Rate limits** (Laravel `RateLimiter`, keyed by IP):
-    - Ingestion and refresh: 5 per hour per IP.
-    - Refreshing the same subject: once per 10 minutes. Submitting an already-saved subject from the home page counts as a refresh.
+    - Ingestion and refresh: 30 per hour per IP (`RATE_LIMIT_INGEST_PER_HOUR`; was 5 until Phase 5, which blocked a single tester).
+    - Refreshing the same subject: once per 2 minutes (`RATE_LIMIT_SUBJECT_REFRESH_SECONDS`; was 10 minutes). Submitting an already-saved subject only opens it (Phase 5), so it counts against neither limit.
     - Trusted proxies are configured (`bootstrap/app.php`), so the limits key on the client's IP behind Laravel Cloud's proxy, not the proxy's.
-    - Questions: 20 per hour per IP, plus `BlockBots` on the ask routes.
+    - Questions: 20 per hour per IP (`RATE_LIMIT_ASK_PER_HOUR`), plus `BlockBots` on the ask routes.
 - **Apple request gate:** every request to Apple passes `AppStoreGate` (§3), at least 2 s apart across all ingestions, on top of the per-IP limits.
 - **Daily spend cap:** a global cap on AI spend per UTC day (default $10, `AI_DAILY_SPEND_CAP_USD`), summed from `ai_calls.cost_usd`. Once reached, new questions and theme extractions are refused with a friendly message, no API call is made, and the refusal is logged.
     - Limited requests get a friendly 429 page or toast that says when to retry.
@@ -322,8 +328,8 @@ The detailed plan is `docs/specs/phase-1-ingestion-plan.md`.
 2. Add the migrations and models from §4 (`subjects`, `ingestions`, `reviews`).
 3. Build the provider layer from §3 (`ReviewProvider`, `ReviewNormalizer`, `NormalizedReview`, `ProviderRegistry`) with the App Store provider, and the provider-agnostic `IngestReviews` job (paging, de-duplication and updates, counts, failure handling).
 4. Validate the app ID with the lookup on submit.
-5. Build the home page: URL input, country select, and the saved-apps list (icon, name, storefront, review count, last ingested).
-6. Build the ingestion progress page using `usePoll`, and the refresh action. Components take a subject; copy stays App-Store-specific.
+5. Build the home page: URL input, country select, and the saved-apps list (icon, name, storefront, review count, last ingested). Phase 5 (`docs/specs/phase-5-flair-plan.md`) replaced this with a centred search bar that also takes a bare app ID, shows the country select only when the input names no storefront, and moves the saved-apps list into a History sheet.
+6. Build the ingestion progress page using `usePoll`, and the refresh action. Components take a subject; copy stays App-Store-specific. Phase 5 folded progress into the workbench (`/ingestions/{id}` now redirects there).
 7. Add the `BlockBots` middleware, the rate limits and trusted proxies from §6. Remove the starter kit's shared `auth` prop.
 
 **Acceptance (Pest):**

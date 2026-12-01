@@ -1,5 +1,15 @@
 # ReviewLens AI
 
+**Try these** (US storefront; each one has plenty of recent English reviews, and each was checked with Apple's lookup API on 2026-11-30):
+
+| App                           | Category         | Link                                                                 |
+| ----------------------------- | ---------------- | -------------------------------------------------------------------- |
+| Duolingo: Learn Languages     | Education        | https://apps.apple.com/us/app/duolingo-learn-languages/id570060128   |
+| Spotify: Music and Podcasts   | Music            | https://apps.apple.com/us/app/spotify-music-and-podcasts/id324684580 |
+| Uber - Rides, Eats, Hotels    | Travel           | https://apps.apple.com/us/app/uber-rides-eats-hotels/id368677368     |
+| Instagram                     | Photo & Video    | https://apps.apple.com/us/app/instagram/id389801252                  |
+| Headspace: Sleep & Meditation | Health & Fitness | https://apps.apple.com/us/app/headspace-sleep-meditation/id493145008 |
+
 ReviewLens is a public portal for Online Reputation Management analysts. Paste an Apple App Store link, and ReviewLens ingests that app's recent reviews from one storefront, shows an ingestion summary you can trust (coverage, rating charts, AI themes), and answers questions about **those reviews only**. It refuses other platforms, competitors' data, general knowledge and prompt-injection attempts.
 
 **Live:** https://reviewlens.brettyates.com
@@ -8,9 +18,9 @@ Built as a hiring take-home: no login, self-funded, Laravel 13 + Inertia/React o
 
 ## Using it
 
-1. Paste an App Store link (`https://apps.apple.com/us/app/…/id284882215`), optionally pick a storefront, and submit.
-2. Watch the ingestion page fetch Apple's feed page by page.
-3. The subject page shows the summary (coverage, star distribution, rating over time, praise and pain-point themes linked to their reviews) and a chat. Answers cite reviews as `[R12]` chips that open the full review.
+1. Paste an App Store link (`https://apps.apple.com/us/app/…/id284882215`) or a bare app ID (`284882215`). A full link with a storefront starts at once; otherwise pick a storefront and press Go. History lists saved apps.
+2. The bar moves to the top and shows progress: looking up the app, pulling reviews page by page, generating the review summary.
+3. The workbench shows the summary (coverage, star distribution, rating over time, praise and pain-point themes linked to their reviews) and a chat. Answers cite reviews as `[R12]` chips that open the full review.
 4. `/usage` lists every Claude call with its tokens and cost.
 
 ## Local setup
@@ -72,6 +82,31 @@ flowchart TD
 - **No SSRF.** The pasted URL is only parsed for the app ID and storefront. Requests go to Apple's fixed hosts, built from config plus validated parts.
 - **Every Claude call is accounted for.** `AiCallRecorder` is the only path to the Anthropic SDK, and it writes an `ai_calls` row with tokens (including cache) and cost.
 
+## Where to look
+
+**AI prompts**
+
+- [`resources/prompts/themes.md`](resources/prompts/themes.md): the theme-extraction prompt (praise and pain points).
+- [`resources/prompts/analyst.md`](resources/prompts/analyst.md): the chat answer prompt, which is also the primary scope guard (scope rules, refusal categories, review text treated as data).
+- [`resources/prompts/scope-check.md`](resources/prompts/scope-check.md): the independent Haiku scope-check prompt.
+- [`app/Ai/Prompt.php`](app/Ai/Prompt.php): loads and fills the prompt files; each prompt's version is its file name plus a content hash.
+- [`app/Ai/Data/ReviewsBlock.php`](app/Ai/Data/ReviewsBlock.php): builds the `<reviews>` context block (newest first, 75K-token budget, per-review cap, escaping).
+- [`app/Ai/ThemeExtractor.php`](app/Ai/ThemeExtractor.php) and [`app/Ai/ReviewAnalyst.php`](app/Ai/ReviewAnalyst.php): build the theme and answer requests and their JSON schemas.
+
+**Chat scope guard**
+
+- [`app/Http/Requests/AskQuestionRequest.php`](app/Http/Requests/AskQuestionRequest.php): input checks before any AI call (500-character limit, no answer pending, daily spend cap).
+- [`app/Chat/AskQuestion.php`](app/Chat/AskQuestion.php): runs the Sonnet answer and the Haiku check in parallel, then stores the answer or the decline.
+- [`app/Ai/ScopeClassifier.php`](app/Ai/ScopeClassifier.php): the Haiku scope check (second guard layer).
+- [`app/Chat/GuardDecision.php`](app/Chat/GuardDecision.php): combines the two verdicts (either clear out-of-scope declines, Haiku "unsure" defers to Sonnet, errors fail closed).
+- [`app/Chat/CitationFilter.php`](app/Chat/CitationFilter.php): drops cited review IDs that don't belong to the app.
+- [`app/Chat/ConversationHistory.php`](app/Chat/ConversationHistory.php): the prior turns sent with a follow-up question.
+
+**Cost tracking and evals**
+
+- [`app/Ai/AiCallRecorder.php`](app/Ai/AiCallRecorder.php): the only path to the Anthropic SDK; logs tokens and cost per call. Model IDs and rates are in [`config/ai.php`](config/ai.php).
+- [`tests/Evals/guard-cases.json`](tests/Evals/guard-cases.json) and [`tests/Evals/poisoned-reviews.json`](tests/Evals/poisoned-reviews.json): the labelled guard cases and prompt-injection reviews, run by [`app/Console/Commands/EvalGuardCommand.php`](app/Console/Commands/EvalGuardCommand.php); results in [`docs/eval-results.md`](docs/eval-results.md).
+
 ## Decisions and tradeoffs
 
 **Why the App Store.** It's public, has written reviews with star ratings, and offers a keyless JSON feed. G2, Capterra, Trustpilot, Yelp and Tripadvisor returned captchas or 403s to a plain request; Amazon and Google Maps put reviews behind sign-in. ReviewLens doesn't evade bot protection.
@@ -88,7 +123,7 @@ flowchart TD
 
 - Each app page credits Apple and links to the app's App Store page; every page carries a note that reviews come from Apple's public feed, are fetched and analysed only when someone asks, and aren't used to train AI models.
 - Reviewer nicknames are never read or stored (the column was dropped, clearing earlier values).
-- A global gate keeps requests to Apple at least 2 s apart (at most 30 a minute) across every ingestion and process, on top of per-IP limits (5 ingestions an hour, one refresh per app per 10 minutes) and a bot filter.
+- A global gate keeps requests to Apple at least 2 s apart (at most 30 a minute) across every ingestion and process, on top of per-IP limits (30 ingestions an hour, one refresh per app per 2 minutes; both set by env, see `config/security.php`) and a bot filter.
 - Fetching happens only on an analyst's request. Nothing is scheduled.
 
 **Production touches.** Branded 404 and 419 pages, static 500 and 503 pages that need no build, session or database; `robots.txt` disallows all crawling; HSTS, Referrer-Policy, Permissions-Policy, `nosniff` and an enforced nonce-based Content-Security-Policy; log redaction (every log channel replaces IP addresses with `[ip]`; rate limits key on an HMAC of the IP; cookie sessions store nothing server-side).

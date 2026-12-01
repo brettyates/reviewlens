@@ -1,49 +1,82 @@
 <?php
 
-use App\Models\Ingestion;
-use App\Models\Review;
-use App\Models\Subject;
+use App\Http\Middleware\BlockBots;
+use Illuminate\Support\Facades\Http;
 
-it('shows the ingest form and saved apps without overflowing', function (string $viewport) {
+// Headless Chromium's user agent says "HeadlessChrome", which BlockBots rightly rejects;
+// the bot filter has its own tests. Here the browser stands in for an analyst.
+beforeEach(fn () => $this->withoutMiddleware(BlockBots::class));
+
+/**
+ * The bounding box of the first element matching the selector, once the bar has
+ * finished moving (a resize changes 50dvh, which the bar animates to).
+ *
+ * @return array{top: float, bottom: float, left: float, right: float}
+ */
+function box(mixed $page, string $selector): array
+{
+    return $page->script('async () => { const bar = document.querySelector(\'[data-testid="lens-bar"]\'); await Promise.all(bar.getAnimations().map((a) => a.finished)); const r = document.querySelector('.json_encode($selector).').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; }');
+}
+
+it('centres the search bar on first load, with Go on its right and History below', function (string $viewport) {
     [$width, $height] = VIEWPORTS[$viewport];
-
-    $long = Subject::factory()->create([
-        'name' => 'An Extraordinarily Long App Name That Keeps Going '.str_repeat('Unbreakable', 8).' And Going',
-        'locale' => 'gb',
-        'last_ingested_at' => now(),
-    ]);
-    Review::factory()->count(3)->for($long)->create();
-    Ingestion::factory()->for($long)->succeeded(3)->create();
-    Subject::factory()->create(['name' => 'Short']);
 
     $page = visit('/')->resize($width, $height);
 
     $page->assertNoSmoke()
-        ->assertSee('App Store link')
         ->assertVisible('#url')
-        ->assertVisible('#country')
+        ->assertAttribute('#url', 'placeholder', 'Paste an App Store link or app ID')
         ->assertVisible('button[type="submit"]')
-        ->assertSee('Saved apps')
-        ->assertSee('Short');
+        ->assertSeeIn('button[type="submit"]', 'Go')
+        ->assertSee('History')
+        ->assertMissing('#country')
+        ->assertAttribute('[data-testid="lens-bar"]', 'data-docked', 'false');
 
-    if ($viewport === 'mobile') {
-        $page->assertVisible('[data-testid="saved-cards"]')->assertMissing('[data-testid="saved-table"]');
-    } else {
-        $page->assertVisible('[data-testid="saved-table"]')->assertMissing('[data-testid="saved-cards"]');
-    }
+    $input = box($page, '#url');
+    $go = box($page, 'button[type="submit"]');
+    $history = box($page, 'button:has(svg.lucide-history)');
+    $inputCentre = ($input['top'] + $input['bottom']) / 2;
+
+    expect(abs($inputCentre - $height / 2))->toBeLessThanOrEqual($height * 0.1)
+        ->and(abs($go['top'] - $input['top']))->toBeLessThanOrEqual(2)
+        ->and($go['left'])->toBeGreaterThan($input['right'] - 1)
+        ->and($history['top'])->toBeGreaterThan($input['bottom']);
 
     assertNoHorizontalOverflow($page);
     $page->screenshot(filename: "home-{$viewport}");
 })->with(array_keys(VIEWPORTS));
 
-it('shows an empty state with no saved apps', function (string $viewport) {
+it('shows the storefront select only when the input names no storefront', function (string $viewport) {
     [$width, $height] = VIEWPORTS[$viewport];
 
     $page = visit('/')->resize($width, $height);
 
-    $page->assertNoSmoke()
-        ->assertSee('No saved apps yet')
-        ->assertVisible('button[type="submit"]');
+    $page->fill('#url', 'https://apps.apple.com/us/app/facebook/id284882215')
+        ->assertMissing('#country')
+        ->fill('#url', '284882215')
+        ->assertVisible('#country')
+        ->assertValue('#country', 'us')
+        ->fill('#url', 'https://apps.apple.com/app/id284882215')
+        ->assertVisible('#country')
+        ->fill('#url', 'https://apps.apple.com/gb/app/facebook/id284882215')
+        ->assertMissing('#country');
 
+    $page->fill('#url', 'id284882215');
     assertNoHorizontalOverflow($page);
+    $page->screenshot(filename: "home-storefront-{$viewport}");
 })->with(array_keys(VIEWPORTS));
+
+it('shows a validation error under the input and keeps the bar centred', function () {
+    Http::fake();
+
+    $page = visit('/');
+
+    $page->fill('#url', 'facebook')
+        ->press('Go')
+        ->waitForText('Paste an App Store link or app ID.')
+        ->assertAttribute('[data-testid="lens-bar"]', 'data-docked', 'false')
+        ->assertAttribute('#url', 'aria-invalid', 'true')
+        ->assertNoJavaScriptErrors();
+
+    Http::assertNothingSent();
+});

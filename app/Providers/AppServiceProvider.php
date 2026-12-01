@@ -9,6 +9,7 @@ use App\Http\Responses\ErrorPage;
 use App\Logging\RedactIps;
 use App\Reviews\Contracts\ReviewProvider;
 use App\Reviews\ProviderRegistry;
+use App\Reviews\SavedSubjects;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
@@ -58,8 +59,8 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Per-IP limits key on an HMAC of the IP, so no raw IP lands in the cache. The
-     * once-per-10-minutes refresh limit per subject lives in SubjectRefreshLimit.
+     * Per-IP limits key on an HMAC of the IP, so no raw IP lands in the cache. Values are
+     * in config/security.php; the per-subject refresh limit lives in SubjectRefreshLimit.
      */
     protected function configureRateLimits(): void
     {
@@ -70,8 +71,11 @@ class AppServiceProvider extends ServiceProvider
             $headers,
         );
 
-        RateLimiter::for('ingest', fn (Request $request) => Limit::perHour(5)->by($byIp($request))->response($tooMany));
-        RateLimiter::for('ask', fn (Request $request) => Limit::perHour(20)->by($byIp($request))->response($tooMany));
+        // Submitting an app that is already saved only opens it, so it isn't counted.
+        RateLimiter::for('ingest', fn (Request $request) => $request->routeIs('ingestions.store') && app(SavedSubjects::class)->forRequest($request) !== null
+            ? Limit::none()
+            : Limit::perHour((int) config('security.ingest_per_hour'))->by($byIp($request))->response($tooMany));
+        RateLimiter::for('ask', fn (Request $request) => Limit::perHour((int) config('security.ask_per_hour'))->by($byIp($request))->response($tooMany));
     }
 
     /**

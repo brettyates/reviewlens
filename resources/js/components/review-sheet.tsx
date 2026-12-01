@@ -33,7 +33,7 @@ export default function ReviewSheet({
                 side={desktop ? 'right' : 'bottom'}
                 showCloseButton={false}
                 data-testid="review-sheet"
-                className="max-h-[85dvh] gap-0 overflow-y-auto bg-white pb-[max(1rem,env(safe-area-inset-bottom))] lg:max-h-none dark:bg-zinc-900"
+                className="max-h-[85dvh] gap-0 overflow-y-auto bg-card pb-[max(1rem,env(safe-area-inset-bottom))] lg:max-h-none"
             >
                 {review !== null && (
                     <>
@@ -55,13 +55,13 @@ export default function ReviewSheet({
                                 </SheetDescription>
                             </div>
                             <SheetClose
-                                className="-mt-2 inline-flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-blue-600/40 focus-visible:outline-none dark:hover:bg-zinc-800"
+                                className="-mt-2 inline-flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
                                 aria-label="Close review"
                             >
                                 <XIcon className="size-5" />
                             </SheetClose>
                         </SheetHeader>
-                        <p className="px-4 pb-4 text-sm break-words whitespace-pre-line text-zinc-700 dark:text-zinc-300">
+                        <p className="px-4 pb-4 text-sm break-words whitespace-pre-line text-foreground/80">
                             {review.body}
                         </p>
                     </>
