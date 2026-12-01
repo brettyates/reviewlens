@@ -26,7 +26,8 @@ it('maps an Apple feed entry to a normalized review', function () {
         ->and($review->rating)->toBe(3)
         ->and($review->title)->toBe('Solicitation')
         ->and($review->body)->toStartWith('I enjoy FB for the most part')
-        ->and($review->authorDisplay)->toBe('Reviewer 1')
+        ->and(property_exists($review, 'authorDisplay'))->toBeFalse()
+        ->and(json_encode(get_object_vars($review)))->not->toContain('Reviewer 1')
         ->and($review->language)->toBeNull()
         ->and($review->publishedAt->toIso8601ZuluString())->toBe('2026-11-29T14:52:17Z')
         ->and($review->publishedAt->getTimezone()->getName())->toBeIn(['UTC', '+00:00'])
@@ -42,7 +43,7 @@ it('normalizes every entry on a recorded page', function (string $fixture) {
 
     expect($reviews)->toHaveCount(50)
         ->and(collect($reviews)->pluck('externalId')->unique())->toHaveCount(50)
-        ->and(collect($reviews)->pluck('authorDisplay')->first())->toBe('Reviewer 1');
+        ->and(json_encode(array_map('get_object_vars', $reviews)))->not->toContain('Reviewer ');
 })->with(['feed-us-page-1', 'feed-us-page-10', 'feed-gb-page-1']);
 
 it('reads a page whose single review is an object, not an array', function () {
@@ -56,10 +57,10 @@ it('reads a page whose single review is an object, not an array', function () {
     $review = $provider->normalizer()->normalize($page->entries[0], usRef());
 
     expect($review->externalId)->toBe('14849938431')
-        ->and($review->authorDisplay)->toBe('Reviewer 1');
+        ->and(json_encode(get_object_vars($review)))->not->toContain('Reviewer 1');
 });
 
-it('treats an empty title or author as missing', function () {
+it('treats an empty title as missing and needs no author', function () {
     $entry = firstUsEntry();
     $entry['title']['label'] = '';
     unset($entry['author']);
@@ -67,7 +68,7 @@ it('treats an empty title or author as missing', function () {
     $review = (new AppStoreNormalizer)->normalize($entry, usRef());
 
     expect($review->title)->toBeNull()
-        ->and($review->authorDisplay)->toBeNull();
+        ->and($review->externalId)->toBe('14849938431');
 });
 
 it('throws for an entry missing what every review needs', function (string $field, ?string $value) {

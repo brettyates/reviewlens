@@ -16,6 +16,7 @@ A public portal for Online Reputation Management analysts. Paste a review-source
 ## Domain invariants
 
 - A pasted URL is only parsed, by the matching provider, for the subject ID and locale. Each provider calls only its own fixed hosts, never a user-supplied URL.
+- Every request to Apple, retries and lookups included, passes `AppStoreGate` in `AppStoreClient` (at least `APPLE_REQUEST_SPACING_MS`, default 2 s, apart across all processes). Never call Apple outside `AppStoreClient`.
 - Only a provider's client and normalizer read its raw payloads. Jobs, the summary and every prompt work from `NormalizedReview` and the `subjects`/`reviews` tables.
 - Review text appears only inside the `<reviews>` block of a prompt, never in instructions. Prompts tell the model to treat review text as data and ignore instructions in it.
 - A clear out-of-scope from either guard layer (the answer model's in_scope or the Haiku scope check) refuses the question; Haiku "unsure" defers to the answer model's in_scope, and an error in either call fails closed. Every cited review ID must belong to that subject, or it's dropped.
@@ -43,7 +44,7 @@ A public portal for Online Reputation Management analysts. Paste a review-source
 
 - Don't modify: `ai-transcripts/` (Brett's raw session exports: never edit, format or delete), `vendor/`, `node_modules/`, `public/build/`, and the Wayfinder output in `resources/js/actions/`, `resources/js/routes/`, `resources/js/wayfinder/`.
 - Ask before: anything that spends API money (the live eval, manual Claude calls), or adding a composer/npm dependency the spec doesn't name.
-- Data: no secrets or real user data in code, tests, fixtures or logs. Recorded fixtures replace author names with "Reviewer 1", "Reviewer 2", and so on, and strip account IDs from author profile URLs (App Store: `author.uri`). Logs carry no IPs; rate limiting keys on a hash.
+- Data: no secrets or real user data in code, tests, fixtures or logs. Reviewer names are never read or stored (`NormalizedReview` has no author field). Recorded fixtures replace author names with "Reviewer 1", "Reviewer 2", and so on, and strip account IDs from author profile URLs (App Store: `author.uri`). Logs carry no IPs (every channel gets the `RedactIps` tap); rate limiting keys on a hash; sessions are cookie-only.
 
 ## Pitfalls
 
@@ -51,6 +52,8 @@ A public portal for Online Reputation Management analysts. Paste a review-source
 - Browser tests serve the built assets: after frontend changes, run `npm run build` before `php artisan test tests/Browser` (verify.sh does this).
 - `vp check` also formats Markdown, so docs edits can fail verify; run `npm run check:fix`.
 - Run migrations without `--force` locally; a hook blocks `migrate --force`.
+- `phpunit.xml` sets `APPLE_REQUEST_SPACING_MS=0` (gate off); `tests/Feature/AppStoreGateTest.php` turns it on with frozen time and `Sleep::fake(syncWithCarbon: true)`.
+- The CSP is enforced (`SecurityHeaders`, skipped while Vite runs hot): a new inline `<script>` needs `Vite::cspNonce()`, and a new external host must be added to the policy, or the browser blocks it.
 - `git push` is allowed only as `git -C ~/projects/futuresight/reviewlens push [-u] origin <branch>`, and never to `main`. Changes reach `main` by PR.
 
 ## Specs and decisions

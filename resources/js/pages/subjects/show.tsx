@@ -10,6 +10,7 @@ import ReadinessBadge from '@/components/readiness-badge';
 import SubjectIcon from '@/components/subject-icon';
 import ThemeList from '@/components/theme-list';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import StoreLink from '@/components/store-link';
 import AppLayout from '@/layouts/app-layout';
 import { home } from '@/routes';
 import type { Conversation, Ingestion, Subject, Summary } from '@/types';
@@ -116,7 +117,8 @@ export default function ShowSubject({
                             )}
                             App Store, {subject.locale_name}
                         </p>
-                        <div className="mt-2">
+                        <StoreLink subject={subject} />
+                        <div>
                             <ReadinessBadge readiness={summary.readiness} />
                         </div>
                     </div>

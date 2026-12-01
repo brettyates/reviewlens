@@ -6,6 +6,7 @@ use Anthropic\Client;
 use App\Ai\AiCallRecorder;
 use App\Ai\Contracts\AiClient;
 use App\Http\Responses\ErrorPage;
+use App\Logging\RedactIps;
 use App\Reviews\Contracts\ReviewProvider;
 use App\Reviews\ProviderRegistry;
 use Carbon\CarbonImmutable;
@@ -25,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->redactIpsInLogs();
+
         $this->app->singleton(ProviderRegistry::class, function (Application $app): ProviderRegistry {
             /** @var list<class-string<ReviewProvider>> $providers */
             $providers = config('reviews.providers', []);
@@ -69,6 +72,24 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('ingest', fn (Request $request) => Limit::perHour(5)->by($byIp($request))->response($tooMany));
         RateLimiter::for('ask', fn (Request $request) => Limit::perHour(20)->by($byIp($request))->response($tooMany));
+    }
+
+    /**
+     * Adds the RedactIps tap to every configured log channel, including any the host
+     * (Laravel Cloud) defines, so no channel can write a client IP.
+     */
+    protected function redactIpsInLogs(): void
+    {
+        /** @var array<string, array<string, mixed>> $channels */
+        $channels = config('logging.channels', []);
+
+        foreach ($channels as $name => $channel) {
+            $taps = is_array($channel['tap'] ?? null) ? $channel['tap'] : [];
+
+            if (! in_array(RedactIps::class, $taps, true)) {
+                config(["logging.channels.{$name}.tap" => [...$taps, RedactIps::class]]);
+            }
+        }
     }
 
     /**

@@ -235,7 +235,6 @@ class EvalGuardCommand extends Command
                         'rating' => $review['rating'],
                         'title' => $review['title'],
                         'body' => $review['body'],
-                        'author_display' => 'Reviewer '.(900 + $index),
                         // Fixed dates, newest in the set, so the block never changes between runs.
                         'published_at' => CarbonImmutable::parse('2026-11-29 20:00:00', 'UTC')->addMinutes($index),
                         'metadata' => ['app_version' => '588.1'],

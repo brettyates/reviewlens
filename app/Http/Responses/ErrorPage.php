@@ -7,10 +7,18 @@ use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The Inertia `error` page with a real HTTP status, for 403s and 429s.
+ * The Inertia `error` page with a real HTTP status, for 403s, 404s, 419s and 429s.
  */
 class ErrorPage
 {
+    /**
+     * Statuses the exception handler turns into this page, with their messages.
+     */
+    public const MESSAGES = [
+        404 => 'We couldn’t find that page. The link may be wrong, or the app may no longer be saved here.',
+        419 => 'This page expired while it was open. Reload it and try again.',
+    ];
+
     /**
      * @param  array<string, string>  $headers
      */
@@ -20,6 +28,10 @@ class ErrorPage
             'status' => $status,
             'message' => $message,
         ])->toResponse($request)->setStatusCode($status);
+
+        // From the exception handler the response skips the router's prepare(), which sets
+        // the Content-Type; without it a browser shows the page as text.
+        $response->prepare($request);
 
         $response->headers->add($headers);
 

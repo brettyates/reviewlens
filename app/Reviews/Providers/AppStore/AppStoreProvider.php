@@ -17,12 +17,12 @@ class AppStoreProvider implements ReviewProvider
 
     private readonly AppStoreNormalizer $normalizer;
 
-    /** @var array{base_url: string, user_agent: string, max_pages: int, timeout_seconds: int, retry_backoff_ms: list<int>, default_storefront: string, storefronts: array<string, string>} */
+    /** @var array{base_url: string, user_agent: string, max_pages: int, timeout_seconds: int, retry_backoff_ms: list<int>, request_spacing_ms: int, gate_cache_store: string, lookup_max_wait_seconds: int, default_storefront: string, storefronts: array<string, string>} */
     private readonly array $config;
 
     public function __construct()
     {
-        /** @var array{base_url: string, user_agent: string, max_pages: int, timeout_seconds: int, retry_backoff_ms: list<int>, default_storefront: string, storefronts: array<string, string>} $config */
+        /** @var array{base_url: string, user_agent: string, max_pages: int, timeout_seconds: int, retry_backoff_ms: list<int>, request_spacing_ms: int, gate_cache_store: string, lookup_max_wait_seconds: int, default_storefront: string, storefronts: array<string, string>} $config */
         $config = config('reviews.app_store');
         $this->config = $config;
         $this->client = new AppStoreClient($config);
@@ -85,6 +85,11 @@ class AppStoreProvider implements ReviewProvider
         $entries = array_values(array_filter($entries, 'is_array'));
 
         return new RawPage($entries, $entries === [] || $page >= $this->lastPage($feed));
+    }
+
+    public function subjectUrl(SubjectRef $ref): string
+    {
+        return "https://apps.apple.com/{$ref->locale}/app/id{$ref->externalId}";
     }
 
     public function maxPages(): int

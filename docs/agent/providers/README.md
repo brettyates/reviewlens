@@ -9,10 +9,12 @@ A provider turns a pasted URL into normalized reviews. Everything after the prov
     - `key()`: a snake_case key stored in `subjects.provider`.
     - `supports()` and `parseUrl()`: match exact hosts only, pull out the subject ID and locale, and never fetch. A bad URL throws `InvalidSubjectUrl` with a user-facing message.
     - `lookup()`: returns null when the subject doesn't exist, so the store action can reject it before queueing anything.
+    - `subjectUrl()`: the subject's public page on the source, built from the `SubjectRef` alone. The UI links to it to credit the source.
     - `fetchPage()`: returns a `RawPage`. Build requests only from config plus validated parts of the `SubjectRef`, and call only the provider's fixed hosts. `maxPages()` stops the client before any hard cap. Retry with backoff on 429/5xx, then throw `ProviderUnavailable`.
 3. **Normalizer** implementing `ReviewNormalizer`:
     - Map ratings to an int 1–5. A different scale keeps `original_rating` and `original_scale` in metadata.
     - Dates go to UTC. Provider-only fields go in `metadata` under snake_case keys.
+    - Never map reviewer names or profile IDs: `NormalizedReview` has no author field, and personal data the analysis doesn't need isn't stored.
     - Throw `UnnormalizableReview` for an entry without an ID, rating or body.
 4. **Register** the provider in `config/reviews.php` with its base URL, User-Agent, page cap, delay, timeout and backoff. `ProviderRegistry` tries providers in config order.
 5. **Fixtures** in `tests/Fixtures/<key>/`, with a `README.md` listing source URLs, the recording date and the anonymisation rules. Replace author names with "Reviewer N" and strip account IDs from profile URLs. No real user data.

@@ -4,6 +4,8 @@ namespace App\Http\Presenters;
 
 use App\Models\Ingestion;
 use App\Models\Subject;
+use App\Reviews\Data\SubjectRef;
+use App\Reviews\ProviderRegistry;
 
 /**
  * The props shape of a subject and an ingestion (resources/js/types/models.ts).
@@ -29,6 +31,9 @@ class SubjectPresenter
             'icon_url' => $subject->icon_url,
             'locale' => $subject->locale,
             'locale_name' => $storefronts[$subject->locale] ?? strtoupper($subject->locale),
+            'store_url' => app(ProviderRegistry::class)
+                ->get($subject->provider)
+                ->subjectUrl(new SubjectRef($subject->provider, $subject->external_id, $subject->locale)),
             'average_rating' => $subject->average_rating,
             'rating_count' => $subject->rating_count,
             'developer' => is_string($subject->metadata['developer'] ?? null) ? $subject->metadata['developer'] : null,

@@ -19,7 +19,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $rating
  * @property string|null $title
  * @property string $body
- * @property string|null $author_display
  * @property CarbonImmutable $published_at
  * @property string|null $language
  * @property array<string, mixed> $metadata
@@ -27,7 +26,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $updated_at
  * @property-read Subject $subject
  */
-#[Fillable(['subject_id', 'external_id', 'rating', 'title', 'body', 'author_display', 'published_at', 'language', 'metadata'])]
+#[Fillable(['subject_id', 'external_id', 'rating', 'title', 'body', 'published_at', 'language', 'metadata'])]
 class Review extends Model
 {
     /** @use HasFactory<ReviewFactory> */
@@ -40,7 +39,7 @@ class Review extends Model
     /**
      * The one place a NormalizedReview becomes review columns (subject_id aside).
      *
-     * @return array{external_id: string, rating: int, title: string|null, body: string, author_display: string|null, published_at: CarbonImmutable, language: string|null, metadata: array<string, mixed>}
+     * @return array{external_id: string, rating: int, title: string|null, body: string, published_at: CarbonImmutable, language: string|null, metadata: array<string, mixed>}
      */
     public static function attributesFrom(NormalizedReview $review): array
     {
@@ -49,7 +48,6 @@ class Review extends Model
             'rating' => $review->rating,
             'title' => $review->title,
             'body' => $review->body,
-            'author_display' => $review->authorDisplay,
             'published_at' => $review->publishedAt,
             'language' => $review->language,
             'metadata' => $review->metadata,
@@ -60,7 +58,7 @@ class Review extends Model
      * Whether the stored review already holds this content. Compares metadata by key, not
      * by order, since Postgres jsonb reorders keys.
      *
-     * @param  array{external_id: string, rating: int, title: string|null, body: string, author_display: string|null, published_at: CarbonImmutable, language: string|null, metadata: array<string, mixed>}  $attributes
+     * @param  array{external_id: string, rating: int, title: string|null, body: string, published_at: CarbonImmutable, language: string|null, metadata: array<string, mixed>}  $attributes
      */
     public function hasContent(array $attributes): bool
     {
@@ -72,7 +70,6 @@ class Review extends Model
         return $this->rating === $attributes['rating']
             && $this->title === $attributes['title']
             && $this->body === $attributes['body']
-            && $this->author_display === $attributes['author_display']
             && $this->language === $attributes['language']
             && $this->published_at->equalTo($attributes['published_at'])
             && $stored === $incoming;

@@ -22,7 +22,6 @@ class ReviewFactory extends Factory
             'rating' => fake()->numberBetween(1, 5),
             'title' => fake()->sentence(4),
             'body' => fake()->paragraph(),
-            'author_display' => 'Reviewer '.fake()->numberBetween(1, 500),
             'published_at' => fake()->dateTimeBetween('-30 days'),
             'language' => null,
             'metadata' => ['app_version' => '1.0', 'vote_sum' => 0, 'vote_count' => 0],

@@ -68,8 +68,8 @@ Running both models costs prompt-cache sharing, because caches are per model. Ha
 
 Review sources are **providers**, so another platform (products, restaurants, businesses) can be added later without touching anything downstream. Only the App Store ships now.
 
-- **`ReviewProvider`** (`app/Reviews/Contracts`): `key()` (e.g. `app_store`), `supports(url)`, `parseUrl(url): SubjectRef` (provider, external ID, locale), `lookup(SubjectRef): ?SubjectDetails` (name, kind, icon, rating totals, metadata; null when not found), and `fetchPage(SubjectRef, page)`, which returns raw provider entries.
-- **`ReviewNormalizer`**: maps one raw entry to an immutable **`NormalizedReview`**: provider, external_id, rating (int 1–5; a provider on another scale keeps its original rating and scale in metadata), title (nullable), body, author_display, published_at (UTC), language (nullable), and `metadata` for provider-specific fields.
+- **`ReviewProvider`** (`app/Reviews/Contracts`): `key()` (e.g. `app_store`), `supports(url)`, `parseUrl(url): SubjectRef` (provider, external ID, locale), `lookup(SubjectRef): ?SubjectDetails` (name, kind, icon, rating totals, metadata; null when not found), `fetchPage(SubjectRef, page)`, which returns raw provider entries, and `subjectUrl(SubjectRef)`, the subject's public page on the source (for crediting and linking; added in Phase 4).
+- **`ReviewNormalizer`**: maps one raw entry to an immutable **`NormalizedReview`**: provider, external_id, rating (int 1–5; a provider on another scale keeps its original rating and scale in metadata), title (nullable), body, published_at (UTC), language (nullable), and `metadata` for provider-specific fields. Reviewer names are never part of it, so they're never stored (Phase 4 dropped the old `author_display`).
 - **`ProviderRegistry`** resolves a pasted URL to the provider whose `supports()` matches, or rejects it with a helpful message.
 - **Nothing downstream reads a provider's raw shape.** The ingestion job, the summary, themes and every prompt use normalized `subjects` and `reviews` (§4).
 
@@ -79,7 +79,7 @@ Phase 1 checked each endpoint on 2026-11-30 and saved anonymised fixtures (autho
 
 - **Reviews feed:** `https://itunes.apple.com/{cc}/rss/customerreviews/page={1..10}/id={appId}/sortby=mostrecent/json`
     - 50 reviews per page and at most 10 pages, so about 500 of the most recent reviews per storefront.
-    - Each `feed.entry[]` has an `id` (the review ID), `author.name`, `im:rating`, `im:version`, `title`, `content`, `updated`, `im:voteSum` and `im:voteCount`. All values sit under `.label`. The normalizer puts `im:version`, `im:voteSum` and `im:voteCount` in metadata (`app_version`, `vote_sum`, `vote_count`).
+    - Each `feed.entry[]` has an `id` (the review ID), `author.name` (never read: nicknames aren't stored), `im:rating`, `im:version`, `title`, `content`, `updated`, `im:voteSum` and `im:voteCount`. All values sit under `.label`. The normalizer puts `im:version`, `im:voteSum` and `im:voteCount` in metadata (`app_version`, `vote_sum`, `vote_count`).
     - A page with no `entry` means the end of the feed. A single review may arrive as an object rather than an array; both are accepted.
     - **Page 11 returns HTTP 400** ("page depth is limited to 10"), not an empty page, so the client never requests past page 10.
     - The body is JSON served as `text/javascript`.
@@ -94,6 +94,7 @@ Phase 1 checked each endpoint on 2026-11-30 and saved anonymised fixtures (autho
 - **Security: we never fetch the URL the user typed.** Every provider takes the ID from it and calls only its own fixed hosts (here, Apple's), which rules out SSRF.
 - **Politeness:**
     - Requests are sequential, with a short delay between pages.
+    - Every request to Apple (feed pages, retries and lookups) passes a global gate, `AppStoreGate`, that spaces requests at least 2 s apart across all ingestions and both processes (env `APPLE_REQUEST_SPACING_MS`, default 2000, so at most 30 a minute). A lookup, which runs in a web request, waits at most 5 s, then asks the user to try again in a minute.
     - The `User-Agent` identifies ReviewLens. Use a generic contact, never a personal email.
     - Retry with backoff on 429/5xx. A failed page fails the run, and the error is shown.
 
@@ -130,7 +131,7 @@ A **subject** is the thing being reviewed: an app now, later a product, place or
 - `ingestions`
     - Columns: id, subject_id, status (`queued|running|succeeded|failed`), pages_fetched (every page requested), reviews_seen, reviews_new, reviews_duplicate, reviews_updated (duplicates whose content changed), error (nullable text), themes_status (nullable; `pending|running|succeeded|failed|skipped`, set once the ingestion succeeds), themes_error (nullable text), started_at, finished_at, timestamps.
 - `reviews`: normalized fields only.
-    - Columns: id, subject_id, external_id, rating (1–5), title (nullable), body, author_display (nullable), published_at (UTC), language (nullable), metadata (jsonb: provider-specific fields such as `app_version`, `vote_sum`, `vote_count`), timestamps.
+    - Columns: id, subject_id, external_id, rating (1–5), title (nullable), body, published_at (UTC), language (nullable), metadata (jsonb: provider-specific fields such as `app_version`, `vote_sum`, `vote_count`), timestamps.
     - Unique on (subject_id, external_id). Index on (subject_id, published_at).
     - A re-run counts an existing review as a duplicate and updates its content if it changed.
 - `themes`
@@ -252,6 +253,7 @@ A **subject** is the thing being reviewed: an app now, later a product, place or
     - Refreshing the same subject: once per 10 minutes. Submitting an already-saved subject from the home page counts as a refresh.
     - Trusted proxies are configured (`bootstrap/app.php`), so the limits key on the client's IP behind Laravel Cloud's proxy, not the proxy's.
     - Questions: 20 per hour per IP, plus `BlockBots` on the ask routes.
+- **Apple request gate:** every request to Apple passes `AppStoreGate` (§3), at least 2 s apart across all ingestions, on top of the per-IP limits.
 - **Daily spend cap:** a global cap on AI spend per UTC day (default $10, `AI_DAILY_SPEND_CAP_USD`), summed from `ai_calls.cost_usd`. Once reached, new questions and theme extractions are refused with a friendly message, no API call is made, and the refusal is logged.
     - Limited requests get a friendly 429 page or toast that says when to retry.
 - **Bot filter:**
@@ -394,7 +396,7 @@ The detailed plan, with Brett's settled decisions (§0), is `docs/specs/phase-3-
 
 1. A checklist for Brett:
     - Create a Neon project and database, and copy the **pooled** connection string for the app plus the **direct** one for migrations.
-    - Create the Laravel Cloud app from the private repo, with a web service and a queue worker (`queue:work --queue=chat,default --tries=3`). The `chat` queue must be listed first, or answers wait behind ingestion and theme jobs.
+    - Create the Laravel Cloud app from the private repo, with a web service and a queue worker (`queue:work --queue=chat,default --tries=3 --timeout=600`). The `chat` queue must be listed first, or answers wait behind ingestion and theme jobs.
     - Set the env vars: `APP_KEY`, `APP_URL`, `DB_*`, `ANTHROPIC_API_KEY`, `QUEUE_CONNECTION=database`, and optionally `AI_DAILY_SPEND_CAP_USD` (default 10).
     - Have migrations run on deploy.
     - Add the custom domain `reviewlens.brettyates.com`, and add the DNS record Cloud shows.
@@ -420,8 +422,8 @@ The detailed plan, with Brett's settled decisions (§0), is `docs/specs/phase-3-
     - Log redaction (no IPs in logs; rate limiting keys on a hash).
 5. Reduce terms exposure (Brett, 2026-11-30, after the Apple terms check on REV-7):
     - Credit Apple and link each subject to its App Store page.
-    - Stop storing reviewer nicknames: drop them or store a hash, and clear existing values. The analysis doesn't need them.
-    - A global cap on requests to Apple (under 20 per minute across all ingestions), on top of the per-IP limits.
+    - Stop storing reviewer nicknames, and clear existing values. The analysis doesn't need them. Decided: drop the `reviews.author_display` column (Brett, 2026-12-01).
+    - A global cap on requests to Apple across all ingestions, on top of the per-IP limits. Decided: a spacing gate at 2 s between requests, at most 30 a minute, configurable with `APPLE_REQUEST_SPACING_MS` (Brett, 2026-12-01, in place of the earlier "under 20 per minute").
     - A short note on the site: reviews are publicly available Apple content, analysed on request and not used for AI training.
 6. Laravel Cloud: `DB_QUEUE_RETRY_AFTER=660` (must exceed the themes job's 600s timeout), and `ANTHROPIC_API_KEY` set before Phase 2 ships.
 

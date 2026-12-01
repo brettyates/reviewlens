@@ -30,7 +30,9 @@ class IngestReviews implements ShouldQueue
 
     public int $tries = 1;
 
-    public int $timeout = 120;
+    // Up to 10 pages spaced by AppStoreGate (2 s each by default) while other ingestions
+    // share the gate; still under DB_QUEUE_RETRY_AFTER (660).
+    public int $timeout = 300;
 
     public function __construct(public Ingestion $ingestion) {}
 

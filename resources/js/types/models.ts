@@ -21,6 +21,7 @@ export type Subject = {
     icon_url: string | null;
     locale: string;
     locale_name: string;
+    store_url: string;
     average_rating: number | null;
     rating_count: number | null;
     developer: string | null;
@@ -76,7 +77,6 @@ export type SummaryReview = {
     rating: number;
     title: string | null;
     body: string;
-    author: string | null;
     published_at: string;
     version: string | null;
 };

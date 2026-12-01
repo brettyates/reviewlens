@@ -68,7 +68,6 @@ it('rejects a rating outside 1–5 and a blank body in the DTO itself', function
         rating: $rating,
         title: null,
         body: $body,
-        authorDisplay: null,
         publishedAt: now()->toImmutable(),
     );
 
