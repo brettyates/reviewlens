@@ -27,8 +27,16 @@ class SubjectRefreshLimit
         RateLimiter::hit(self::key($subject), max(1, (int) config('security.subject_refresh_seconds')));
     }
 
-    private static function key(Subject $subject): string
+    /**
+     * Drops the limit's cache entry, for a subject that is being deleted.
+     */
+    public static function clear(Subject|int $subject): void
     {
-        return 'refresh-subject:'.$subject->id;
+        RateLimiter::clear(self::key($subject));
+    }
+
+    private static function key(Subject|int $subject): string
+    {
+        return 'refresh-subject:'.($subject instanceof Subject ? $subject->id : $subject);
     }
 }
