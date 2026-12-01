@@ -148,6 +148,10 @@ flowchart TD
 4. Environment: `APP_ENV=production`, `APP_DEBUG=false`, `QUEUE_CONNECTION=database`, `CACHE_STORE=database`, `SESSION_DRIVER=cookie`, `DB_QUEUE_RETRY_AFTER=660`, `ANTHROPIC_API_KEY`, and optionally `AI_DAILY_SPEND_CAP_USD` (default 10), `APPLE_REQUEST_SPACING_MS` (default 2000) and `CSP_REPORT_ONLY` (default false; set `true` only if the browser console shows the policy blocking Cloudflare's injected script).
 5. No scheduler is needed.
 
+## Operations
+
+- `php artisan reviewlens:clear-history` clears the History list: it deletes every saved app with its reviews, ingestions, themes and conversations, and keeps the `ai_calls` cost log (links nulled), so spend totals and the daily cap are unchanged. `--subject=<app ID or database ID>` clears one app (every storefront for an app ID). It states the counts and asks first; `--force` skips the prompt (needed in Laravel Cloud's command runner) and also clears while an ingestion, theme extraction or answer is still queued or running, which it otherwise refuses.
+
 ## What I'd do next
 
 - **Steam as a second provider (REV-6).** A real test of the normalization layer: thumbs up/down instead of stars, cursor pagination, playtime and language metadata. Its keyless endpoint is unverified, so the first step is probing it.

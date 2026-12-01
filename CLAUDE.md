@@ -31,6 +31,7 @@ A public portal for Online Reputation Management analysts. Paste a review-source
 - Verify (style, Larastan, lint, types, build, tests): `.claude/verify.sh`
 - Run a single test: `php artisan test --filter=TestName`; browser tests only: `php artisan test tests/Browser`
 - Fix formatting: `npm run check:fix` and `composer lint`
+- Clear the saved apps (History) and their data, keeping the AI cost log: `php artisan reviewlens:clear-history [--subject=<App Store ID or DB id>] [--force]` (`--force` is required on Laravel Cloud's non-interactive runner)
 
 ## Conventions that differ from defaults
 
