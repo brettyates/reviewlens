@@ -81,6 +81,14 @@ class Subject extends Model
     }
 
     /**
+     * @return HasMany<Conversation, $this>
+     */
+    public function conversations(): HasMany
+    {
+        return $this->hasMany(Conversation::class);
+    }
+
+    /**
      * The current theme set, in display order.
      *
      * @return HasMany<Theme, $this>

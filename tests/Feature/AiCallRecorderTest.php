@@ -186,3 +186,30 @@ it('leaves cost null when the model has no configured rate', function () {
     expect(AiCall::sole()->cost_usd)->toBeNull()
         ->and(AiCall::sole()->rates)->toBeNull();
 });
+
+it('opts Sonnet 5.5 into server-side fallbacks and costs it at Sonnet rates', function () {
+    $this->anthropic->queue(anthropicMessage('claude-sonnet-5-5', ['themes' => []], input: 1_000, cacheWrite: 50_000, cacheRead: 50_000, output: 2_000));
+
+    app(AiCallRecorder::class)->send(($this->request)(cache: true, model: 'claude-sonnet-5-5'));
+
+    $body = $this->anthropic->lastBody();
+    $call = AiCall::sole();
+
+    expect($body['model'])->toBe('claude-sonnet-5-5')
+        ->and($body['fallbacks'])->toBe('default')
+        ->and($this->anthropic->requests[0]->getHeaderLine('anthropic-beta'))->toContain('server-side-fallback-2026-07-01')
+        ->and($body['output_config']['effort'])->toBe('medium')
+        ->and($body)->not->toHaveKey('thinking')
+        // 1,000 × $2 + 50,000 × $2.50 + 50,000 × $0.10 + 2,000 × $10 = $0.152.
+        ->and($call->cost_usd)->toBe('0.152000')
+        ->and($call->rates)->toEqual(['claude-sonnet-5-5' => ['input' => 2, 'cache_write_5m' => 2.5, 'cache_write_1h' => 4, 'cache_read' => 0.1, 'output' => 10]]);
+});
+
+it('sends Haiku 5.5 without fallbacks', function () {
+    $this->anthropic->queue(anthropicMessage('claude-haiku-5-5', ['themes' => []], input: 100, output: 10));
+
+    app(AiCallRecorder::class)->send(($this->request)(model: 'claude-haiku-5-5'));
+
+    expect($this->anthropic->lastBody())->not->toHaveKey('fallbacks')
+        ->and($this->anthropic->requests[0]->getHeaderLine('anthropic-beta'))->not->toContain('server-side-fallback');
+});

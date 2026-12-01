@@ -99,11 +99,11 @@ it('switches between the Summary and Chat tabs on mobile', function () {
 
     $page->assertVisible('[role="tablist"]')
         ->assertVisible('[data-testid="summary"]')
-        ->assertMissing('[data-testid="chat-placeholder"]');
+        ->assertMissing('[data-testid="chat-panel"]');
 
     $page->click('[role="tab"]:has-text("Chat")')
-        ->assertVisible('[data-testid="chat-placeholder"]')
-        ->assertSee('Questions arrive in the next phase')
+        ->assertVisible('[data-testid="chat-panel"]')
+        ->assertSee('Ask about these reviews')
         ->assertMissing('[data-testid="summary"]');
 
     assertNoHorizontalOverflow($page);
@@ -112,7 +112,7 @@ it('switches between the Summary and Chat tabs on mobile', function () {
     $page->click('[role="tab"]:has-text("Summary")')
         ->assertVisible('[data-testid="summary"]')
         ->assertVisible('[data-testid="distribution-chart"]')
-        ->assertMissing('[data-testid="chat-placeholder"]');
+        ->assertMissing('[data-testid="chat-panel"]');
 
     // The charts render again after their tab was hidden.
     $page->assertCount('[data-testid="distribution-chart"] .recharts-bar-rectangle', 5);
@@ -126,7 +126,7 @@ it('shows summary and chat side by side on desktop, without tabs', function () {
 
     $page->assertMissing('[role="tablist"]')
         ->assertVisible('[data-testid="summary"]')
-        ->assertVisible('[data-testid="chat-placeholder"]');
+        ->assertVisible('[data-testid="chat-panel"]');
 
     assertNoHorizontalOverflow($page);
 });

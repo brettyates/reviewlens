@@ -2,6 +2,7 @@ import { Form, Head, Link, usePoll } from '@inertiajs/react';
 import { useEffect } from 'react';
 import IngestionController from '@/actions/App/Http/Controllers/IngestionController';
 import RefreshSubjectController from '@/actions/App/Http/Controllers/RefreshSubjectController';
+import ChatPanel from '@/components/chat-panel';
 import CoverageCard from '@/components/coverage-card';
 import RatingDistributionChart from '@/components/rating-distribution-chart';
 import RatingTrendChart from '@/components/rating-trend-chart';
@@ -11,7 +12,7 @@ import ThemeList from '@/components/theme-list';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import AppLayout from '@/layouts/app-layout';
 import { home } from '@/routes';
-import type { Ingestion, Subject, Summary } from '@/types';
+import type { Conversation, Ingestion, Subject, Summary } from '@/types';
 
 function SummaryPanel({
     subject,
@@ -32,31 +33,18 @@ function SummaryPanel({
     );
 }
 
-function ChatPlaceholder() {
-    return (
-        <div
-            data-testid="chat-placeholder"
-            className="rounded-xl border border-dashed border-zinc-300 p-6 text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-400"
-        >
-            <h2 className="font-semibold text-zinc-900 dark:text-zinc-100">
-                Ask about these reviews
-            </h2>
-            <p className="mt-2">
-                Questions arrive in the next phase: you’ll be able to ask about
-                these reviews only, with answers that cite them.
-            </p>
-        </div>
-    );
-}
-
 export default function ShowSubject({
     subject,
     ingestion,
     summary,
+    conversation,
+    questionMaxChars,
 }: {
     subject: Subject;
     ingestion: Ingestion | null;
     summary: Summary;
+    conversation: Conversation | null;
+    questionMaxChars: number;
 }) {
     const ingesting =
         ingestion !== null &&
@@ -79,6 +67,26 @@ export default function ShowSubject({
 
         return stop;
     }, [ingesting, extracting, start, stop]);
+
+    // While an answer is pending, poll only the conversation.
+    const answering = conversation?.pending ?? false;
+    const chatPoll = usePoll(
+        1500,
+        { only: ['conversation'] },
+        { autoStart: false },
+    );
+    const startChat = chatPoll.start;
+    const stopChat = chatPoll.stop;
+
+    useEffect(() => {
+        if (answering) {
+            startChat();
+        } else {
+            stopChat();
+        }
+
+        return stopChat;
+    }, [answering, startChat, stopChat]);
 
     return (
         <AppLayout wide>
@@ -145,8 +153,8 @@ export default function ShowSubject({
             {/* Below lg: Summary and Chat tabs under a sticky tab bar. At lg and up both
                 panes show side by side, so the tab bar hides and both contents stay mounted. */}
             <Tabs
-                defaultValue="summary"
-                className="mt-6 gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start"
+                defaultValue={conversation === null ? 'summary' : 'chat'}
+                className="mt-6 gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start"
             >
                 <TabsList className="sticky top-0 z-10 grid h-11! w-full grid-cols-2 lg:hidden">
                     <TabsTrigger value="summary" className="min-h-10">
@@ -166,9 +174,14 @@ export default function ShowSubject({
                 <TabsContent
                     value="chat"
                     forceMount
-                    className="min-w-0 data-[state=inactive]:hidden lg:sticky lg:top-6 lg:data-[state=inactive]:block"
+                    className="min-w-0 data-[state=inactive]:hidden lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto lg:data-[state=inactive]:block"
                 >
-                    <ChatPlaceholder />
+                    <ChatPanel
+                        subject={subject}
+                        conversation={conversation}
+                        questionMaxChars={questionMaxChars}
+                        ingesting={ingesting}
+                    />
                 </TabsContent>
             </Tabs>
         </AppLayout>

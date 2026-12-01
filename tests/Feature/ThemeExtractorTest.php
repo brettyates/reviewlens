@@ -60,7 +60,7 @@ it('stores themes, keeping only this subject’s review IDs', function () {
         ->and($themes[1]->position)->toBe(1);
 });
 
-it('sends one Opus request with only this subject’s normalized reviews, in the reviews block', function () {
+it('sends one Sonnet request with only this subject’s normalized reviews, in the reviews block', function () {
     $this->ai->respondWith(themesResponse(['kind' => 'praise', 'label' => 'Widgets', 'summary' => 'Liked.', 'review_ids' => [$this->reviews[2]->id]]));
 
     app(ThemeExtractor::class)->extract($this->ingestion);
@@ -70,7 +70,7 @@ it('sends one Opus request with only this subject’s normalized reviews, in the
 
     expect($request->purpose)->toBe(AiPurpose::Themes)
         ->and($request->model)->toBe(config('ai.models.themes'))
-        ->and($request->model)->toBe('claude-opus-5-5')
+        ->and($request->model)->toBe('claude-sonnet-5-5')
         ->and($request->effort)->toBe('medium')
         ->and($request->cacheReviews)->toBeFalse()
         ->and($request->subjectId)->toBe($this->subject->id)

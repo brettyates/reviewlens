@@ -23,37 +23,38 @@ Constraints from the brief: no user auth, self-funded, production-ready, about 5
 
 ## 2. Decisions (from the interview)
 
-| Topic                | Decision                                                                                                                                                                                                                                                                                                                                                                                                    |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Platform             | Apple App Store. Reviews come from Apple's public customer-reviews feed. App metadata comes from the iTunes Lookup API.                                                                                                                                                                                                                                                                                     |
-| Why the App Store    | It's public, has user-written text reviews with star ratings, and has a keyless JSON feed. G2, Capterra, Trustpilot, Yelp and Tripadvisor returned captchas or 403s to a plain request. Amazon and Google Maps put reviews behind sign-in. We don't evade bot protection.                                                                                                                                   |
-| Storefront           | One per ingestion. The user picks a country, defaulting to the storefront in the URL, or `us`.                                                                                                                                                                                                                                                                                                              |
-| Review normalization | Providers sit behind a `ReviewProvider` contract and a `ReviewNormalizer` that maps raw payloads to one `NormalizedReview` shape. Everything downstream (the job, the summary, themes, prompts) works only from normalized `subjects` and `reviews`. The App Store is the only provider shipped; a second one is not built speculatively.                                                                   |
-| Ingestion extras     | A refresh button (re-ingest, de-duplicate; changed reviews are updated in place), a list of saved apps on the home page, and queued ingestion with live progress. Submitting an already-saved app counts as a refresh. No CSV upload.                                                                                                                                                                       |
-| Unknown app ID       | Checked with the lookup on submit. No match → a validation error ("App not found"); nothing is saved or queued.                                                                                                                                                                                                                                                                                             |
-| Summary              | Coverage stats, rating charts (distribution and rating over time), and AI themes (praise and pain points, each linked to reviews). The rating-over-time chart buckets by day, week or month depending on the span of review dates. Themes come from one Opus 5.5 call (effort `medium`, no prompt cache), replace the old set only on success, and are skipped on a refresh with no new or changed reviews. |
-| Chat                 | Answers cite reviews, and clicking a citation opens the review. Conversations are saved per app and survive a reload. No streaming and no suggested questions.                                                                                                                                                                                                                                              |
-| AI design            | **The system prompt is the primary guard**, as the brief asks. A **Haiku 5.5 scope check runs in parallel** as a second, independent layer, and an answer is shown only when both layers agree it's in scope.                                                                                                                                                                                               |
-| Answer model         | Claude Opus 5.5 (`claude-opus-5-5`), with structured output and prompt caching.                                                                                                                                                                                                                                                                                                                             |
-| Classifier model     | Claude Haiku 5.5 (`claude-haiku-5-5`), with structured output.                                                                                                                                                                                                                                                                                                                                              |
-| Abuse limits         | Per-IP rate limits (trusted proxies set, so the client IP is seen behind Laravel Cloud's proxy), plus a bot filter ported from Watchlist's `BotFilter` (Brett approved this one exception) that also blocks empty user agents and scripted clients.                                                                                                                                                         |
-| Guard proof          | A labelled eval suite of about 40 cases, run by an artisan command against the live models. Mocked tests run in CI.                                                                                                                                                                                                                                                                                         |
-| Stack                | Latest Laravel (13.x) with the official **React starter kit**: Inertia, React, TypeScript in strict mode, Tailwind. Phase 0 installed the blank kit, so Phase 1 uses plain Tailwind; Brett approved shadcn/ui and Recharts at Phase 2 start (2026-11-30). Auth is removed, including the shared `auth` prop. Postgres on **Neon**. **Database queue** on Neon.                                              |
-| UI                   | An analyst workbench: the app header, the summary on the left and the chat on the right. Light and dark mode. **Mobile-friendly** (§4a).                                                                                                                                                                                                                                                                    |
-| AI logging           | Every Claude request is stored with its prompt, response, tokens (including cache) and cost (`ai_calls`, §4).                                                                                                                                                                                                                                                                                               |
-| Hosting              | Laravel Cloud at `reviewlens.brettyates.com`. Brett creates the Neon project and the Cloud app from a checklist, and adds the DNS record.                                                                                                                                                                                                                                                                   |
-| Repo                 | Private GitHub repo. Brett invites the reviewers.                                                                                                                                                                                                                                                                                                                                                           |
-| Tracking             | One REV issue per phase in the Linear project "ReviewLens".                                                                                                                                                                                                                                                                                                                                                 |
-| Transcripts          | Brett exports them. The spec only reserves `ai-transcripts/`.                                                                                                                                                                                                                                                                                                                                               |
+| Topic                | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Platform             | Apple App Store. Reviews come from Apple's public customer-reviews feed. App metadata comes from the iTunes Lookup API.                                                                                                                                                                                                                                                                                                                       |
+| Why the App Store    | It's public, has user-written text reviews with star ratings, and has a keyless JSON feed. G2, Capterra, Trustpilot, Yelp and Tripadvisor returned captchas or 403s to a plain request. Amazon and Google Maps put reviews behind sign-in. We don't evade bot protection.                                                                                                                                                                     |
+| Storefront           | One per ingestion. The user picks a country, defaulting to the storefront in the URL, or `us`.                                                                                                                                                                                                                                                                                                                                                |
+| Review normalization | Providers sit behind a `ReviewProvider` contract and a `ReviewNormalizer` that maps raw payloads to one `NormalizedReview` shape. Everything downstream (the job, the summary, themes, prompts) works only from normalized `subjects` and `reviews`. The App Store is the only provider shipped; a second one is not built speculatively.                                                                                                     |
+| Ingestion extras     | A refresh button (re-ingest, de-duplicate; changed reviews are updated in place), a list of saved apps on the home page, and queued ingestion with live progress. Submitting an already-saved app counts as a refresh. No CSV upload.                                                                                                                                                                                                         |
+| Unknown app ID       | Checked with the lookup on submit. No match → a validation error ("App not found"); nothing is saved or queued.                                                                                                                                                                                                                                                                                                                               |
+| Summary              | Coverage stats, rating charts (distribution and rating over time), and AI themes (praise and pain points, each linked to reviews). The rating-over-time chart buckets by day, week or month depending on the span of review dates. Themes come from one Sonnet 5.5 call (effort `medium`, no prompt cache; moved from Opus 5.5 at Phase 3), replace the old set only on success, and are skipped on a refresh with no new or changed reviews. |
+| Chat                 | Answers cite reviews, and clicking a citation opens the review. Conversations are saved per app and survive a reload, with a shareable URL. No streaming and no suggested questions: the answer runs as a queued job on the `chat` queue and the page polls until it's done. Asking is allowed once a subject has at least one review.                                                                                                        |
+| AI design            | **The system prompt is the primary guard**, as the brief asks. A **Haiku 5.5 scope check runs in parallel** as a second, independent layer, and an answer is refused when either layer clearly says it's out of scope. Haiku `unsure` defers to the answer model's `in_scope`, and an error in either call fails closed.                                                                                                                      |
+| Answer model         | Claude Sonnet 5.5 (`claude-sonnet-5-5`, effort `medium`, adaptive thinking), with structured output, a 5-minute prompt cache and server-side fallbacks (Brett, Phase 3; replaced Opus 5.5).                                                                                                                                                                                                                                                   |
+| Classifier model     | Claude Haiku 5.5 (`claude-haiku-5-5`), with structured output.                                                                                                                                                                                                                                                                                                                                                                                |
+| Spend cap            | A global daily AI spend cap, default $10 (env `AI_DAILY_SPEND_CAP_USD`), summed from `ai_calls.cost_usd` for the current UTC day. Once reached, new questions and theme extractions are refused with a friendly message and no API call.                                                                                                                                                                                                      |
+| Abuse limits         | Per-IP rate limits (trusted proxies set, so the client IP is seen behind Laravel Cloud's proxy), plus a bot filter ported from Watchlist's `BotFilter` (Brett approved this one exception) that also blocks empty user agents and scripted clients.                                                                                                                                                                                           |
+| Guard proof          | A labelled eval suite of about 40 cases, run by an artisan command against the live models. Mocked tests run in CI.                                                                                                                                                                                                                                                                                                                           |
+| Stack                | Latest Laravel (13.x) with the official **React starter kit**: Inertia, React, TypeScript in strict mode, Tailwind. Phase 0 installed the blank kit, so Phase 1 uses plain Tailwind; Brett approved shadcn/ui and Recharts at Phase 2 start (2026-11-30). Auth is removed, including the shared `auth` prop. Postgres on **Neon**. **Database queue** on Neon.                                                                                |
+| UI                   | An analyst workbench: the app header, the summary on the left and the chat on the right. Light and dark mode. **Mobile-friendly** (§4a).                                                                                                                                                                                                                                                                                                      |
+| AI logging           | Every Claude request is stored with its prompt, response, tokens (including cache) and cost (`ai_calls`, §4).                                                                                                                                                                                                                                                                                                                                 |
+| Hosting              | Laravel Cloud at `reviewlens.brettyates.com`. Brett creates the Neon project and the Cloud app from a checklist, and adds the DNS record.                                                                                                                                                                                                                                                                                                     |
+| Repo                 | Private GitHub repo. Brett invites the reviewers.                                                                                                                                                                                                                                                                                                                                                                                             |
+| Tracking             | One REV issue per phase in the Linear project "ReviewLens".                                                                                                                                                                                                                                                                                                                                                                                   |
+| Transcripts          | Brett exports them. The spec only reserves `ai-transcripts/`.                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ### Is tiered AI necessary? (assessment)
 
-**It isn't needed for cost.** About 500 reviews come to roughly 40–50K tokens.
+**It isn't needed for cost.** About 500 reviews come to roughly 62K tokens (measured in Phase 3).
 
-| Model     | Price per million tokens (input / output) | Per question, review set cached   | First question on a cold cache |
-| --------- | ----------------------------------------- | --------------------------------- | ------------------------------ |
-| Opus 5.5  | $4 / $20                                  | about 1¢ (cache reads at $0.20/M) | about 20¢                      |
-| Haiku 5.5 | $0.10 / $0.50                             | about $0.0001                     | n/a                            |
+| Model      | Price per million tokens (input / output) | Per question, review set cached     | First question on a cold cache |
+| ---------- | ----------------------------------------- | ----------------------------------- | ------------------------------ |
+| Sonnet 5.5 | $2 / $10                                  | about 2–4¢ (cache reads at $0.10/M) | about 19¢ (5m cache write)     |
+| Haiku 5.5  | $0.10 / $0.50                             | about $0.0003                       | n/a                            |
 
 A cheap gatekeeper would only save money on out-of-scope questions, and those are rare and short.
 
@@ -104,17 +105,18 @@ Phase 1 checked each endpoint on 2026-11-30 and saved anonymised fixtures (autho
     - `IngestReviews` is a queued, provider-agnostic job that stores normalized reviews.
     - `ThemeExtractor` (`App\Ai`) extracts themes; the queued `ExtractThemes` job runs it after ingestion.
     - `ScopeClassifier` makes the Haiku call.
-    - `ReviewAnalyst` makes the Opus call.
-    - `AskQuestion` orchestrates both calls concurrently and decides what to show.
+    - `ReviewAnalyst` makes the Sonnet 5.5 answer call.
+    - `AskQuestion` orchestrates both calls concurrently (`Concurrency::run`) and decides what to show; the queued `AnswerQuestion` job (queue `chat`) runs it.
+    - `DailySpendCap` refuses new AI work once the day's spend reaches the cap.
 - **Claude SDK:** `anthropic-ai/sdk` (the official PHP SDK).
     - Wrap it behind small interfaces, so tests use fakes and never hit the network.
     - Handle `stop_reason: refusal`.
-    - Opus 5.5 requests opt into server-side fallbacks (`fallbacks: "default"`), as Anthropic recommends.
+    - Sonnet 5.5 requests opt into server-side fallbacks (`fallbacks: "default"`, which retries `cyber` and `frontier_llm` declines on Claude Sonnet 5), as Anthropic recommends. Haiku 5.5 has no server-side fallback.
 - **Queue:** the `database` driver on Neon.
-    - Laravel Cloud runs a worker.
+    - Laravel Cloud runs a worker: `queue:work --queue=chat,default`, so answers jump ahead of ingestion and themes jobs.
     - Locally, run `php artisan queue:work`, or `composer dev`, which the starter kit already wires up.
 - **Progress:** the ingestion page polls with Inertia's `usePoll` every 1 second while the status is `queued` or `running`.
-- **Full context, not retrieval:** the whole review set, capped at about 500 reviews or 60K tokens, goes into the cached prompt.
+- **Full context, not retrieval:** the whole review set goes into the cached prompt, up to a budget of 75K estimated tokens (bytes ÷ 2.8, i.e. 210,000 bytes), newest reviews first, each review capped at 2,000 characters. The block states how many reviews it includes out of the total (`<reviews total="N" included="M">`).
     - Analysts ask counting and trend questions ("how many mention crashes after 4.2?"), and those need every review. Chunked retrieval silently misses some.
     - Note this in the README as a deliberate tradeoff. Past the cap we'd switch to retrieval or a map-reduce pass.
 
@@ -139,10 +141,10 @@ A **subject** is the thing being reviewed: an app now, later a product, place or
     - The browser keeps conversation UUIDs per subject in localStorage.
     - Anyone with a conversation's URL can read it, since there's no auth. Note this in the README's assumptions.
 - `messages`
-    - Columns: id, conversation_id, role (`user|assistant`), content, cited_review_ids (jsonb), outcome (`answered|declined`), decline_category (nullable), guard (jsonb: both layers' verdicts), total_cost_usd (decimal; the sum of its `ai_calls`), timestamps.
+    - Columns: id, conversation_id, role (`user|assistant`), status (`pending|done|failed`), content, error (nullable text), cited_review_ids (jsonb, integer review IDs), outcome (`answered|declined`, null until done), decline_category (nullable), guard (jsonb: both layers' verdicts), total_cost_usd (decimal; the sum of its `ai_calls`), timestamps.
 - `ai_calls`: one row for **every** Claude request.
     - What it covers:
-        - The Opus answer
+        - The Sonnet 5.5 answer
         - The Haiku scope check
         - The theme extraction
         - Eval runs
@@ -199,7 +201,7 @@ A **subject** is the thing being reviewed: an app now, later a product, place or
 
 ## 5. Guardrailed Q&A design
 
-**Answer call (Opus 5.5):**
+**Answer call (Sonnet 5.5, effort `medium`):**
 
 - **System prompt.** It's frozen and versioned in `resources/prompts/analyst.md`. It covers:
     - **Role:** a review analyst for _this_ subject (an app today), in _this_ locale (the storefront), on _this_ provider (the Apple App Store). These come from the `subjects` row, not hard-coded.
@@ -211,7 +213,7 @@ A **subject** is the thing being reviewed: an app now, later a product, place or
     - **Nuance:** if _reviewers_ mention a competitor ("switched from X"), reporting what the reviews say is in scope. Facts about X itself are not.
     - **Grounding:** cite review IDs for every claim, give counts when asked, and say so when the reviews don't contain the answer.
     - **Declining:** a brief, polite and explicit decline that names the category and suggests an in-scope question.
-- **Prompt cache.** One breakpoint after `system` plus the `<reviews>` block, which is stable per subject ingestion. Conversation turns come after it.
+- **Prompt cache.** One breakpoint (5-minute TTL) after `system` plus the `<reviews>` block, which is stable per subject ingestion. Conversation turns come after it.
 - **Structured output** (`output_config.format`):
 
     ```json
@@ -219,7 +221,7 @@ A **subject** is the thing being reviewed: an app now, later a product, place or
         "in_scope": "bool",
         "decline_category": "other_platform | competitor | general_knowledge | off_topic | prompt_injection | null",
         "answer_markdown": "string",
-        "cited_review_ids": ["string"]
+        "cited_review_ids": ["integer"]
     }
     ```
 
@@ -232,9 +234,10 @@ A **subject** is the thing being reviewed: an app now, later a product, place or
 
 **Decision (`AskQuestion`):**
 
-- Both calls start concurrently, using Laravel `Http::pool` or the `Concurrency` facade.
-- If Opus says out of scope, **or** Haiku says `out_of_scope`, the user sees a decline. Opus's decline wording is used if it has one; otherwise a template for the category is used.
-- If Haiku says `unsure`, Opus's judgement wins.
+- Both calls start concurrently with the `Concurrency` facade (process driver), each still going through `AiCallRecorder`.
+- If the answer model says out of scope, **or** Haiku says `out_of_scope`, the user sees a decline. The answer model's decline wording is used if it has one; otherwise a template for the category is used.
+- If Haiku says `unsure`, the answer model's judgement wins.
+- If either call errors (or the answer model's reply is unusable), fail closed: "Couldn't answer, try again", never an answer.
 - Whenever the two disagree, the `guard` jsonb records it for review and for new eval cases.
 - **Citations are checked** after the answer: any ID not in this subject's reviews is dropped, and an answer left with no valid citations gets a "no supporting reviews" note.
 - **Limits:**
@@ -248,7 +251,8 @@ A **subject** is the thing being reviewed: an app now, later a product, place or
     - Ingestion and refresh: 5 per hour per IP.
     - Refreshing the same subject: once per 10 minutes. Submitting an already-saved subject from the home page counts as a refresh.
     - Trusted proxies are configured (`bootstrap/app.php`), so the limits key on the client's IP behind Laravel Cloud's proxy, not the proxy's.
-    - Questions: 20 per hour per IP.
+    - Questions: 20 per hour per IP, plus `BlockBots` on the ask routes.
+- **Daily spend cap:** a global cap on AI spend per UTC day (default $10, `AI_DAILY_SPEND_CAP_USD`), summed from `ai_calls.cost_usd`. Once reached, new questions and theme extractions are refused with a friendly message, no API call is made, and the refusal is logged.
     - Limited requests get a friendly 429 page or toast that says when to retry.
 - **Bot filter:**
     - Port `BotFilter`'s user-agent rules from the Watchlist website (`app/Support/Analytics/BotFilter.php`) into middleware `BlockBots` on the ingest, refresh and ask routes.
@@ -278,7 +282,7 @@ A **subject** is the thing being reviewed: an app now, later a product, place or
 - **Scope-guard eval:** `php artisan reviewlens:eval-guard`.
     - About 40 labelled cases in `tests/Evals/guard-cases.json`, run against a fixture subject's reviews.
     - Categories: in-scope (counts, trends, versions, sentiment, competitor mentions _by reviewers_), other platforms, competitors' own data, world knowledge, off-topic, multi-turn drift, and prompt injection (including a poisoned review in the fixture).
-    - It calls the live API, needs `ANTHROPIC_API_KEY`, costs about $0.50 per run and is not part of CI.
+    - It calls the live API, needs `ANTHROPIC_API_KEY`, costs about $0.30 per run on Sonnet 5.5 (measured; estimated $0.80) and is not part of CI.
     - It prints a pass rate per category and writes `docs/eval-results.md`, which the README links.
 
 ## 8. Phases
@@ -338,7 +342,7 @@ The detailed plan is `docs/specs/phase-1-ingestion-plan.md`.
 ### Phase 2: ingestion summary (REV-3)
 
 1. Add the `ai_calls` migration, `config/ai.php` (rates checked against the pricing page and dated) and `AiCallRecorder`. Every Claude call goes through it.
-2. Add the `themes` migration, the theme status columns on `ingestions`, and the `ThemeExtractor` job. It reads normalized reviews only, makes one Opus 5.5 call (effort `medium`, no prompt cache) with structured output and runs after a successful ingestion or refresh, unless the refresh found no new or changed reviews. The detailed plan is `docs/specs/phase-2-summary-plan.md`.
+2. Add the `themes` migration, the theme status columns on `ingestions`, and the `ThemeExtractor` job. It reads normalized reviews only, makes one Opus 5.5 call (Sonnet 5.5 since Phase 3; effort `medium`, no prompt cache) with structured output and runs after a successful ingestion or refresh, unless the refresh found no new or changed reviews. The detailed plan is `docs/specs/phase-2-summary-plan.md`.
 3. Build the subject page (`GET /subjects/{subject}`, Inertia page `subjects/show`; its `summary` prop is the summary endpoint) with the summary panel (an app page today), from normalized `subjects` and `reviews` only. Below `lg` it has Summary and Chat tabs; the Chat tab shows a placeholder until Phase 3:
     - **Coverage:** reviews ingested, date range, storefront, duplicates skipped, and pages fetched. Also the feed-cap note ("Apple's public feed exposes the ~500 most recent reviews; this app has N ratings in total").
     - **Charts:** star distribution and average rating over time, bucketed by day (span ≤ 31 days), week (≤ 26 weeks) or month, using Recharts through shadcn charts (approved; see §2).
@@ -359,11 +363,14 @@ The detailed plan is `docs/specs/phase-1-ingestion-plan.md`.
 
 ### Phase 3: guardrailed Q&A (REV-4)
 
-1. Add the `conversations` and `messages` migrations, and the system prompt file.
-2. Build `ReviewAnalyst` (Opus), `ScopeClassifier` (Haiku) and `AskQuestion`, with the decision matrix and citation checking. Both AI calls go through `AiCallRecorder`, linked to the message.
-3. Build the chat UI in the workbench: conversations kept per subject, citation chips, the review side panel (a bottom sheet on mobile), and decline styling.
-4. Build the eval command and the case file. Eval calls are logged with purpose `eval`.
-5. Build the `/usage` page: spend by day and by purpose, and the average cost per question.
+The detailed plan, with Brett's settled decisions (§0), is `docs/specs/phase-3-qa-plan.md`.
+
+1. Add the `conversations` and `messages` migrations (with `status` and `error`), and the system prompt files.
+2. Build `ReviewAnalyst` (Sonnet 5.5), `ScopeClassifier` (Haiku) and `AskQuestion`, with the decision matrix and citation checking, run by the queued `AnswerQuestion` job on the `chat` queue. Both AI calls go through `AiCallRecorder`, linked to the message. Move theme extraction to Sonnet 5.5.
+3. Build the chat UI in the workbench: conversations kept per subject (shareable URL), a restricted in-house markdown renderer, citation chips, the review side panel (a bottom sheet on mobile), decline styling, and polling while an answer is pending.
+4. Add the global daily spend cap.
+5. Build the eval command and the case file. Eval calls are logged with purpose `eval`.
+6. Build the `/usage` page: spend by day and by purpose, and the average cost per question.
 
 **Acceptance:**
 
@@ -379,15 +386,16 @@ The detailed plan is `docs/specs/phase-1-ingestion-plan.md`.
     - No overflow.
     - The input stays visible while typing.
     - Tapping a citation opens the review sheet.
-- `reviewlens:eval-guard` passes at least 95% overall and 100% on the prompt-injection and other-platform cases, recorded in `docs/eval-results.md`. Brett approves the roughly $0.50 spend before the first run.
+- Once the day's AI spend reaches the cap, a new question and a new theme extraction are refused with a friendly message and no API call.
+- `reviewlens:eval-guard` passes at least 95% overall and 100% on the prompt-injection and other-platform cases, recorded in `docs/eval-results.md`. Brett approved up to 3 runs, at most $5 in total (about $0.30 per run, measured).
 - `verify.sh` is green.
 
 ### Phase 4: deploy and README (REV-5)
 
 1. A checklist for Brett:
     - Create a Neon project and database, and copy the **pooled** connection string for the app plus the **direct** one for migrations.
-    - Create the Laravel Cloud app from the private repo, with a web service and a queue worker (`queue:work --tries=3`).
-    - Set the env vars: `APP_KEY`, `APP_URL`, `DB_*`, `ANTHROPIC_API_KEY`, `QUEUE_CONNECTION=database`.
+    - Create the Laravel Cloud app from the private repo, with a web service and a queue worker (`queue:work --queue=chat,default --tries=3`). The `chat` queue must be listed first, or answers wait behind ingestion and theme jobs.
+    - Set the env vars: `APP_KEY`, `APP_URL`, `DB_*`, `ANTHROPIC_API_KEY`, `QUEUE_CONNECTION=database`, and optionally `AI_DAILY_SPEND_CAP_USD` (default 10).
     - Have migrations run on deploy.
     - Add the custom domain `reviewlens.brettyates.com`, and add the DNS record Cloud shows.
 2. Confirm the CI workflow from §7 (added in Phase 0) is green on `main`.

@@ -18,7 +18,7 @@ A public portal for Online Reputation Management analysts. Paste a review-source
 - A pasted URL is only parsed, by the matching provider, for the subject ID and locale. Each provider calls only its own fixed hosts, never a user-supplied URL.
 - Only a provider's client and normalizer read its raw payloads. Jobs, the summary and every prompt work from `NormalizedReview` and the `subjects`/`reviews` tables.
 - Review text appears only inside the `<reviews>` block of a prompt, never in instructions. Prompts tell the model to treat review text as data and ignore instructions in it.
-- An answer is shown only when both guard layers (Opus's in_scope and the Haiku scope check) agree it's in scope. Every cited review ID must belong to that subject, or it's dropped.
+- A clear out-of-scope from either guard layer (the answer model's in_scope or the Haiku scope check) refuses the question; Haiku "unsure" defers to the answer model's in_scope, and an error in either call fails closed. Every cited review ID must belong to that subject, or it's dropped.
 - Every Claude request goes through `AiCallRecorder`, which writes an `ai_calls` row with tokens and cost. No code calls the Anthropic SDK directly.
 - Tests never call a review provider or Anthropic: providers use `Http::fake` with fixtures in `tests/Fixtures/<provider>/`, Claude uses fakes of the AI interfaces. Only the eval command calls the live API.
 
@@ -35,7 +35,7 @@ A public portal for Online Reputation Management analysts. Paste a review-source
 
 - Tests run on Postgres (`reviewlens_test`), not SQLite, because the schema uses `jsonb` and Postgres-only behaviour.
 - Responsive browser tests use the `VIEWPORTS` constant and `assertNoHorizontalOverflow()` from `tests/Pest.php`, because every UI phase must prove 375px and 1280px.
-- The review set goes into the prompt in full (no retrieval) up to ~500 reviews / 60K tokens, because analysts ask counting and trend questions that chunked retrieval answers wrongly.
+- The review set goes into the prompt in full (no retrieval), newest first, up to a 75K-token budget estimated as bytes ÷ 2.8 (each review capped at 2,000 chars), because analysts ask counting and trend questions that chunked retrieval answers wrongly. The block states how many reviews it includes out of the total.
 - Model IDs and per-token rates live in `config/ai.php` only, because cost is computed from them and logged per call.
 - Adding a provider means a `ReviewProvider` and `ReviewNormalizer` in `app/Reviews/Providers/<Name>/`, registered in `config/reviews.php`; `tests/Unit/Reviews/ProviderContractTest.php` must pass for it.
 
