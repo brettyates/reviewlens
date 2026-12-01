@@ -8,7 +8,8 @@ use InvalidArgumentException;
 /**
  * The one review shape everything after the provider boundary works from.
  *
- * Ratings are always 1–5. A provider on another scale maps to 1–5 and keeps
+ * Reviewer names are never part of it: nothing downstream needs them, so they're never
+ * stored. Ratings are always 1–5. A provider on another scale maps to 1–5 and keeps
  * `original_rating` and `original_scale` in metadata.
  */
 final readonly class NormalizedReview
@@ -24,7 +25,6 @@ final readonly class NormalizedReview
         public int $rating,
         public ?string $title,
         public string $body,
-        public ?string $authorDisplay,
         CarbonImmutable $publishedAt,
         public ?string $language = null,
         public array $metadata = [],

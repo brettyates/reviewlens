@@ -4,6 +4,7 @@ import RefreshSubjectController from '@/actions/App/Http/Controllers/RefreshSubj
 import SubjectController from '@/actions/App/Http/Controllers/SubjectController';
 import StatusBadge from '@/components/status-badge';
 import SubjectIcon from '@/components/subject-icon';
+import StoreLink from '@/components/store-link';
 import AppLayout from '@/layouts/app-layout';
 import { formatDateTime, formatNumber } from '@/lib/format';
 import { home } from '@/routes';
@@ -74,6 +75,7 @@ export default function ShowIngestion({
                         )}
                         App Store, {subject.locale_name}
                     </p>
+                    <StoreLink subject={subject} />
                 </div>
             </header>
 

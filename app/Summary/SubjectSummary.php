@@ -145,13 +145,12 @@ class SubjectSummary
         return $subject->reviews()
             ->whereIn('id', $ids)
             ->orderByDesc('published_at')
-            ->get(['id', 'rating', 'title', 'body', 'author_display', 'published_at', 'metadata'])
+            ->get(['id', 'rating', 'title', 'body', 'published_at', 'metadata'])
             ->mapWithKeys(fn (Review $review) => [$review->id => [
                 'id' => $review->id,
                 'rating' => $review->rating,
                 'title' => $review->title,
                 'body' => $review->body,
-                'author' => $review->author_display,
                 'published_at' => $review->published_at->toIso8601String(),
                 'version' => is_string($review->metadata['app_version'] ?? null) ? $review->metadata['app_version'] : null,
             ]])

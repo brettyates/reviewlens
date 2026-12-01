@@ -76,6 +76,7 @@ it('returns correct aggregates for a seeded data set', function () {
         ->and($summary['themes'][0])->toMatchArray(['kind' => 'pain_point', 'label' => 'Crashes', 'review_count' => 2])
         ->and(array_keys($summary['reviews']))->toEqualCanonicalizing([$reviews[3]->id, $reviews[4]->id])
         ->and($summary['reviews'][$reviews[3]->id]['rating'])->toBe(1)
+        ->and($summary['reviews'][$reviews[3]->id])->not->toHaveKey('author')
         ->and($summary['themes_status'])->toBe('succeeded')
         ->and($summary['readiness'])->toBe(['ready' => false, 'reason' => 'too_few_reviews', 'message' => 'Only 6 reviews: at least 20 are needed for a reliable analysis.']);
 });
@@ -149,6 +150,7 @@ it('renders the subject page with the summary prop', function () {
             ->missing('auth')
             ->where('subject.id', $subject->id)
             ->where('subject.name', 'Fixture App')
+            ->where('subject.store_url', "https://apps.apple.com/{$subject->locale}/app/id{$subject->external_id}")
             ->where('subject.review_count', 3)
             ->where('ingestion.id', $ingestion->id)
             ->where('ingestion.themes_status', 'pending')

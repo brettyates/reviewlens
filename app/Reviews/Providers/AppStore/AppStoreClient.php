@@ -9,6 +9,7 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
+use Psr\Http\Message\RequestInterface;
 use Throwable;
 
 /**
@@ -17,10 +18,15 @@ use Throwable;
  */
 class AppStoreClient
 {
+    private readonly AppStoreGate $gate;
+
     /**
-     * @param  array{base_url: string, user_agent: string, max_pages: int, timeout_seconds: int, retry_backoff_ms: list<int>, storefronts: array<string, string>}  $config
+     * @param  array{base_url: string, user_agent: string, max_pages: int, timeout_seconds: int, retry_backoff_ms: list<int>, request_spacing_ms: int, gate_cache_store: string, lookup_max_wait_seconds: int, storefronts: array<string, string>}  $config
      */
-    public function __construct(private readonly array $config) {}
+    public function __construct(private readonly array $config)
+    {
+        $this->gate = new AppStoreGate($config['request_spacing_ms'], $config['gate_cache_store']);
+    }
 
     /**
      * The lookup result for the app, or null when Apple has no such app in that storefront.
@@ -31,7 +37,8 @@ class AppStoreClient
     {
         $this->guard($appId, $storefront);
 
-        $json = $this->get('/lookup', ['id' => $appId, 'country' => $storefront], 'the app lookup');
+        // Lookups run inside a web request, so they wait only briefly for the gate.
+        $json = $this->get('/lookup', ['id' => $appId, 'country' => $storefront], 'the app lookup', $this->config['lookup_max_wait_seconds']);
         $results = is_array($json['results'] ?? null) ? $json['results'] : [];
         $first = $results[0] ?? null;
 
@@ -55,6 +62,7 @@ class AppStoreClient
             "/{$storefront}/rss/customerreviews/page={$page}/id={$appId}/sortby=mostrecent/json",
             [],
             "page {$page} of the review feed",
+            null,
         );
     }
 
@@ -62,10 +70,10 @@ class AppStoreClient
      * @param  array<string, string>  $query
      * @return array<string, mixed>
      */
-    private function get(string $path, array $query, string $what): array
+    private function get(string $path, array $query, string $what, ?int $maxWaitSeconds): array
     {
         try {
-            $response = $this->request()->get($path, $query);
+            $response = $this->request($maxWaitSeconds)->get($path, $query);
         } catch (ConnectionException) {
             throw new ProviderUnavailable("Couldn't reach the App Store for {$what}. Try again later.");
         } catch (RequestException $e) {
@@ -82,9 +90,17 @@ class AppStoreClient
         return $json;
     }
 
-    private function request(): PendingRequest
+    /**
+     * The gate runs as request middleware, so every attempt, retries included, waits for it.
+     */
+    private function request(?int $maxWaitSeconds): PendingRequest
     {
         return Http::baseUrl($this->config['base_url'])
+            ->withRequestMiddleware(function (RequestInterface $request) use ($maxWaitSeconds): RequestInterface {
+                $this->gate->wait($maxWaitSeconds);
+
+                return $request;
+            })
             ->withUserAgent($this->config['user_agent'])
             ->acceptJson()
             ->timeout($this->config['timeout_seconds'])

@@ -35,6 +35,7 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="CONCURRENCY_DRIVER" value="sync"/>
         <env name="AI_DAILY_SPEND_CAP_USD" value="10"/>
+        <env name="APPLE_REQUEST_SPACING_MS" value="0"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>

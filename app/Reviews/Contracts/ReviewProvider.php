@@ -41,6 +41,12 @@ interface ReviewProvider
      */
     public function fetchPage(SubjectRef $ref, int $page): RawPage;
 
+    /**
+     * The subject's public page on the source (e.g. its App Store listing), for crediting
+     * and linking. Built from the ref only, never from a pasted URL.
+     */
+    public function subjectUrl(SubjectRef $ref): string;
+
     /** The deepest page the provider serves. */
     public function maxPages(): int;
 

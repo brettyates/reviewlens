@@ -11,6 +11,7 @@ use Throwable;
 
 /**
  * Maps one customer-reviews feed entry (every value under `label`) to a NormalizedReview.
+ * The reviewer's nickname (`author`) is deliberately never read.
  */
 class AppStoreNormalizer implements ReviewNormalizer
 {
@@ -44,7 +45,6 @@ class AppStoreNormalizer implements ReviewNormalizer
         }
 
         $title = $this->label($raw, 'title');
-        $author = is_array($raw['author'] ?? null) ? $this->label($raw['author'], 'name') : null;
         $version = $this->label($raw, 'im:version');
 
         return new NormalizedReview(
@@ -53,7 +53,6 @@ class AppStoreNormalizer implements ReviewNormalizer
             rating: (int) $rating,
             title: $title === null || trim($title) === '' ? null : $title,
             body: $body,
-            authorDisplay: $author === null || trim($author) === '' ? null : $author,
             publishedAt: $publishedAt,
             language: null,
             metadata: [

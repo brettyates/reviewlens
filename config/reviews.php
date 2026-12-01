@@ -24,6 +24,10 @@ return [
     |--------------------------------------------------------------------------
     |
     | Requests only ever go to base_url. The feed serves at most 10 pages of 50.
+    | Every request (feed pages, retries and lookups) passes AppStoreGate, which spaces
+    | them request_spacing_ms apart across all ingestions and processes, using the shared
+    | gate_cache_store. 0 turns the gate off (tests only). A lookup, which runs inside a
+    | web request, gives up after lookup_max_wait_seconds and asks the user to retry.
     |
     */
 
@@ -34,6 +38,9 @@ return [
         'page_delay_ms' => 750,
         'timeout_seconds' => 15,
         'retry_backoff_ms' => [1000, 3000],
+        'request_spacing_ms' => (int) env('APPLE_REQUEST_SPACING_MS', 2000),
+        'gate_cache_store' => 'database',
+        'lookup_max_wait_seconds' => 5,
         'default_storefront' => 'us',
 
         // Storefront code => name, for the country select and validation.

@@ -4,6 +4,8 @@ import { home } from '@/routes';
 
 const titles: Record<number, string> = {
     403: 'Request blocked',
+    404: 'Page not found',
+    419: 'Page expired',
     429: 'Slow down a little',
 };
 

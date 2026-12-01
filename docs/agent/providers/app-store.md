@@ -20,14 +20,27 @@ Code: `app/Reviews/Providers/AppStore/` (`AppStoreProvider`, `AppStoreUrl`, `App
 - Body is JSON served as `text/javascript; charset=UTF-8`. Decode with `json_decode`, not by content type.
 - 50 entries per page. Every value sits under `.label`:
     - `id.label` (review ID, an 11-digit string; store as a string)
-    - `title.label`, `content.label`, `im:rating.label`, `author.name.label`
+    - `title.label`, `content.label`, `im:rating.label`
     - `updated.label` (ISO 8601 with offset; store as UTC)
     - `im:version.label`, `im:voteSum.label`, `im:voteCount.label`
-- Ignored: `author.uri` (profile URL with an account ID), `link`, `im:contentType`.
+- Ignored: `author.name` (the reviewer's nickname: never read or stored, by decision in Phase 4), `author.uri` (profile URL with an account ID), `link`, `im:contentType`.
 - No `entry` key means the end of the feed.
 - Single-entry quirk: older feed versions sent `feed.entry` as an object, not an array, when there was one review. `fetchPage` wraps it in an array. Covered by `feed-single-entry.json`.
 - Cap: `maxPages()` is 10, so about 500 of the newest reviews per storefront. **Page 11 returns HTTP 400** (`CustomerReviews RSS page depth is limited to 10`), not an empty page, so the client never requests past page 10.
 - Politeness: pages are sequential with a 750 ms delay. The User-Agent is `ReviewLens/1.0 (+https://reviewlens.brettyates.com)`. Retries back off on 429, 5xx and connection errors, then throw `ProviderUnavailable`.
+
+## Request gate (`AppStoreGate`)
+
+Every request to Apple (feed pages, lookups and each retry) passes `AppStoreGate`, attached in `AppStoreClient` as request middleware. It keeps requests at least `request_spacing_ms` apart (env `APPLE_REQUEST_SPACING_MS`, default 2000, so at most 30 a minute) across every ingestion and both the web and worker processes.
+
+- State lives on the **database** cache store (`gate_cache_store`), shared by web and worker: a lock `app_store:gate` and the next free slot `app_store:gate:next_at` (epoch ms). Under the lock a caller reserves the next slot, then sleeps until it outside the lock, so callers queue in order.
+- Feed pages (queued job) wait as long as needed; `IngestReviews::$timeout` is 300 s to allow for it (still under `DB_QUEUE_RETRY_AFTER` 660).
+- A lookup runs inside a web request, so it waits at most `lookup_max_wait_seconds` (5). Past that it throws `ProviderUnavailable` with "The App Store is busy. Try again in a minute.", which the home form shows as a validation error, queuing nothing.
+- `0` turns the gate off; `phpunit.xml` does that so other tests never sleep. `tests/Feature/AppStoreGateTest.php` covers it.
+
+## Subject URL
+
+`subjectUrl()` returns `https://apps.apple.com/{cc}/app/id{appId}`. The subject and ingestion pages link to it ("View on the App Store"), which together with the footer note credits Apple.
 
 ## Lookup (subject details)
 
@@ -39,7 +52,7 @@ Code: `app/Reviews/Providers/AppStore/` (`AppStoreProvider`, `AppStoreUrl`, `App
 
 ## Normalization
 
-`AppStoreNormalizer` → `NormalizedReview`: rating is already 1–5 (int); title and body from `title`/`content`; authorDisplay from `author.name`; language null. Metadata keys: `app_version`, `vote_sum`, `vote_count`. An entry missing its ID, rating or body throws `UnnormalizableReview`; the job skips and logs it.
+`AppStoreNormalizer` → `NormalizedReview`: rating is already 1–5 (int); title and body from `title`/`content`; no author; language null. Metadata keys: `app_version`, `vote_sum`, `vote_count`. An entry missing its ID, rating or body throws `UnnormalizableReview`; the job skips and logs it.
 
 ## Fixtures
 

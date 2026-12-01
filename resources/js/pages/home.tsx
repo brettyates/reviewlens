@@ -27,6 +27,13 @@ export default function Home({
                 </div>
                 <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm md:p-6 dark:border-zinc-800 dark:bg-zinc-900">
                     <IngestForm storefronts={storefronts} />
+                    <p
+                        className="mt-4 text-sm text-zinc-500"
+                        data-testid="home-note"
+                    >
+                        Reviews are public Apple content, fetched only when you
+                        ask and never used to train AI models.
+                    </p>
                 </div>
             </section>
             <section className="mt-10 flex flex-col gap-4">

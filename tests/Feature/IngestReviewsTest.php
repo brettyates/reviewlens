@@ -8,6 +8,7 @@ use App\Models\Subject;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Sleep;
 
 beforeEach(function () {
@@ -54,7 +55,8 @@ it('stores normalized reviews and stops at the first empty page', function () {
     expect($review->subject_id)->toBe($this->subject->id)
         ->and($review->rating)->toBe(3)
         ->and($review->title)->toBe('Solicitation')
-        ->and($review->author_display)->toBe('Reviewer 1')
+        ->and(Schema::hasColumn('reviews', 'author_display'))->toBeFalse()
+        ->and(json_encode(Review::all()->toArray()))->not->toContain('Reviewer ')
         ->and($review->published_at->toIso8601ZuluString())->toBe('2026-11-29T14:52:17Z')
         ->and($review->metadata)->toEqualCanonicalizing(['app_version' => '588.1', 'vote_sum' => 0, 'vote_count' => 0]);
 

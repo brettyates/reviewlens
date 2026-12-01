@@ -43,6 +43,11 @@ export default function AppLayout({
                     width,
                 )}
             >
+                <p className="max-w-2xl" data-testid="site-note">
+                    Reviews come from Apple’s public App Store feed and are
+                    fetched and analysed only when you ask. They’re not used to
+                    train AI models. App Store is a trademark of Apple Inc.
+                </p>
                 <Link
                     href={usage()}
                     className="inline-flex min-h-11 items-center hover:underline"
